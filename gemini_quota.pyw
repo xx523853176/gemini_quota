@@ -63,7 +63,11 @@ from PySide6.QtWidgets import (
 )
 
 # ================= 基础配置（全量便携存放在脚本同级目录） =================
-APP_DIR = Path(__file__).resolve().parent
+APP_DIR = (
+    Path(sys.executable).resolve().parent
+    if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parent
+)
 PROFILE_DIR = APP_DIR / "browser_profile"
 DATA_FILE = APP_DIR / "quota_cache.json"
 CONFIG_FILE = APP_DIR / "config.json"

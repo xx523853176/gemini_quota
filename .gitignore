@@ -16,3 +16,8 @@ __pycache__/
 venv/
 .vscode/
 .idea/
+
+# === PyInstaller 打包产物 ===
+build/
+dist/
+*.spec
