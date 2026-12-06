@@ -33,6 +33,7 @@ jobs:
       - name: Build portable package with PyInstaller
         run: |
           pyinstaller --onedir --noconsole --clean --name GeminiQuota `
+            --icon assets/app_icon.ico `
             --exclude-module tkinter `
             --exclude-module matplotlib `
             --exclude-module numpy `

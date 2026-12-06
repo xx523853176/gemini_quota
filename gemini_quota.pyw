@@ -1553,6 +1553,7 @@ class ExtremeQuotaEngine:
         self.port: int | None = None
         self.warm_ready = False
         self.lock = threading.Lock()
+        self._abort_event = threading.Event()
         self.local_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         self.http = requests.Session()
         self.api_session: dict | None = self._load_api_session()
@@ -1794,7 +1795,7 @@ class ExtremeQuotaEngine:
                 pass
 
     def _fetch_agy_cdp_unlocked(self, on_stage=None) -> dict | None:
-        if not self.browser_path:
+        if not self.browser_path or self._abort_event.is_set():
             return None
         t0 = time.monotonic()
         if on_stage:
@@ -1807,6 +1808,8 @@ class ExtremeQuotaEngine:
             cdp.call("Network.enable", {}, deadline_sec=3.0)
             cdp.call("Page.navigate", {"url": AGY_URL}, deadline_sec=5.0)
             for _ in range(18):
+                if self._abort_event.is_set():
+                    return None
                 time.sleep(0.4)
                 try:
                     chk = cdp.call("Runtime.evaluate", {"expression": READY_CHECK_JS, "returnByValue": True}, deadline_sec=3.0)
@@ -1823,6 +1826,8 @@ class ExtremeQuotaEngine:
                 pass
             # 主动通过 cdp.call 排空 WebSocket 事件缓冲，确保 GetUserQuotaSummary 的 loadingFinished 已入队
             for _ in range(10):
+                if self._abort_event.is_set():
+                    return None
                 time.sleep(0.35)
                 try:
                     cdp.call("Runtime.evaluate", {"expression": "1", "returnByValue": True}, deadline_sec=2.5)
@@ -1928,7 +1933,7 @@ class ExtremeQuotaEngine:
             self._close_cdp_tab_unlocked(tid)
 
     def _fetch_studio_cdp_unlocked(self, on_stage=None) -> dict | None:
-        if not self.browser_path:
+        if not self.browser_path or self._abort_event.is_set():
             return None
         t0 = time.monotonic()
         if on_stage:
@@ -1941,6 +1946,8 @@ class ExtremeQuotaEngine:
             cdp.call("Network.enable", {}, deadline_sec=3.0)
             cdp.call("Page.navigate", {"url": STUDIO_URL}, deadline_sec=5.0)
             for i in range(20):
+                if self._abort_event.is_set():
+                    return None
                 time.sleep(0.45)
                 try:
                     cdp.call("Runtime.evaluate", {"expression": "document.readyState", "returnByValue": True}, deadline_sec=2.0)
@@ -2044,16 +2051,24 @@ class ExtremeQuotaEngine:
         force_gemini_cdp: bool = False,
     ) -> dict:
         """统一多源刷新：所有直连优先，缺失或失效的来源在同一把锁内串行走无头内核，零抢锁冲突"""
+        self._abort_event.clear()
         out: dict = {"ok": False, "gemini": None, "agy": None, "studio": None, "error": ""}
 
         # 1. Gemini（复用原有极速双引擎；支持强制走内核校准模型列表）
         if want_gemini:
+            if self._abort_event.is_set():
+                out["error"] = "已中止刷新"
+                return out
             g_res = self.fetch(keep_warm=keep_warm, on_stage=on_stage, force_cdp=force_gemini_cdp)
             out["gemini"] = g_res
             if g_res and g_res.get("ok"):
                 out["ok"] = True
             elif g_res and g_res.get("error"):
                 out["error"] = g_res["error"]
+
+        if self._abort_event.is_set():
+            out["error"] = out["error"] or "已中止刷新"
+            return out
 
         # 2. 反重力 & AI Studio（先试直连，失败再在 self.lock 下串行无头补抓）
         need_agy_cdp = False
@@ -2065,6 +2080,10 @@ class ExtremeQuotaEngine:
             else:
                 need_agy_cdp = True
 
+        if self._abort_event.is_set():
+            out["error"] = out["error"] or "已中止刷新"
+            return out
+
         need_studio_cdp = False
         if want_studio:
             s_res = self._try_direct_studio()
@@ -2074,10 +2093,10 @@ class ExtremeQuotaEngine:
             else:
                 need_studio_cdp = True
 
-        if need_agy_cdp or need_studio_cdp:
+        if (need_agy_cdp or need_studio_cdp) and not self._abort_event.is_set():
             with self.lock:
                 all_api_ok = True
-                if need_agy_cdp:
+                if need_agy_cdp and not self._abort_event.is_set():
                     self.agy_session = None
                     a_res = self._fetch_agy_cdp_unlocked(on_stage=on_stage)
                     if a_res:
@@ -2086,7 +2105,7 @@ class ExtremeQuotaEngine:
                             out["ok"] = True
                         if a_res.get("mode") == "cdp":
                             all_api_ok = False
-                if need_studio_cdp:
+                if need_studio_cdp and not self._abort_event.is_set():
                     self.studio_session = None
                     s_res = self._fetch_studio_cdp_unlocked(on_stage=on_stage)
                     if s_res:
@@ -2095,11 +2114,11 @@ class ExtremeQuotaEngine:
                             out["ok"] = True
                         if s_res.get("mode") == "cdp":
                             all_api_ok = False
-                if (all_api_ok and self.api_session) or not keep_warm:
+                if self._abort_event.is_set() or (all_api_ok and self.api_session) or not keep_warm:
                     self._stop_unlocked()
 
         if not out["ok"] and not out["error"]:
-            out["error"] = "同步失败，请检查网络或重新登录"
+            out["error"] = "已中止刷新" if self._abort_event.is_set() else "同步失败，请检查网络或重新登录"
         return out
 
     def is_alive(self) -> bool:
@@ -2108,6 +2127,16 @@ class ExtremeQuotaEngine:
     def stop(self):
         with self.lock:
             self._stop_unlocked()
+
+    def force_stop(self):
+        self._abort_event.set()
+        proc = self.proc
+        self.proc = None
+        self.port = None
+        self.warm_ready = False
+        if proc is not None:
+            kill_process_tree_fast(proc.pid)
+        cleanup_orphan_headless_fast()
 
     def _stop_unlocked(self):
         if self.proc is not None:
@@ -2163,7 +2192,7 @@ class ExtremeQuotaEngine:
     def _find_page_ws(self, timeout_sec: float = 10.0) -> str | None:
         end = time.monotonic() + timeout_sec
         while time.monotonic() < end:
-            if not self.is_alive():
+            if self._abort_event.is_set() or not self.is_alive():
                 return None
             try:
                 with self.local_opener.open(f"http://127.0.0.1:{self.port}/json/list", timeout=1.0) as resp:
@@ -2182,6 +2211,8 @@ class ExtremeQuotaEngine:
 
     def _start_unlocked(self):
         self._stop_unlocked()
+        if self._abort_event.is_set():
+            return
         self.port = get_free_port()
         cmd = [
             self.browser_path,
@@ -2303,6 +2334,8 @@ class ExtremeQuotaEngine:
 
     def fetch(self, keep_warm: bool = True, on_stage=None, force_cdp: bool = False) -> dict:
         with self.lock:
+            if self._abort_event.is_set():
+                return {"ok": False, "error": "已中止刷新"}
             if not force_cdp and self.api_session:
                 if on_stage:
                     on_stage("⚡ 正在直连刷新...")
@@ -2313,6 +2346,8 @@ class ExtremeQuotaEngine:
                     return direct
                 self.clear_api_session()
 
+            if self._abort_event.is_set():
+                return {"ok": False, "error": "已中止刷新"}
             if not self.browser_path:
                 return {"ok": False, "error": "未检测到 Edge 或 Chrome"}
 
@@ -2321,10 +2356,14 @@ class ExtremeQuotaEngine:
             captured_api = False
             try:
                 if cold:
+                    if self._abort_event.is_set():
+                        return {"ok": False, "error": "已中止刷新"}
                     if on_stage:
                         on_stage("正在启动内核并建立防乱序直连...")
                     self._start_unlocked()
                     ws_url = self._find_page_ws(timeout_sec=10.0)
+                    if self._abort_event.is_set():
+                        return {"ok": False, "error": "已中止刷新"}
                     if not ws_url:
                         if self.proc and self.proc.poll() is not None:
                             return {"ok": False, "error": "登录窗口未彻底关闭，请关掉后再刷新"}
@@ -2333,10 +2372,14 @@ class ExtremeQuotaEngine:
                     if on_stage:
                         on_stage("正在通过后台内核刷新...")
                     ws_url = self._find_page_ws(timeout_sec=3.0)
+                    if self._abort_event.is_set():
+                        return {"ok": False, "error": "已中止刷新"}
                     if not ws_url:
                         self._start_unlocked()
                         cold = True
                         ws_url = self._find_page_ws(timeout_sec=10.0)
+                        if self._abort_event.is_set():
+                            return {"ok": False, "error": "已中止刷新"}
                         if not ws_url:
                             return {"ok": False, "error": "后台内核重建失败"}
 
@@ -3961,6 +4004,7 @@ class GeminiQuotaWidget(QWidget):
         }
         self.busy = False
         self.manual_busy = False
+        self._login_proc: subprocess.Popen | None = None
         self._orbit_boost = 1.0
         self.has_error = False
         self.hovering = False
@@ -3996,6 +4040,11 @@ class GeminiQuotaWidget(QWidget):
         self.settings_win = CosmicSettingsWindow(self)
         self._place_window()
         self._init_menus_and_tray()
+
+        app_icon = self._make_star_icon()
+        if QApplication.instance() is not None:
+            QApplication.instance().setWindowIcon(app_icon)
+        self.settings_win.setWindowIcon(app_icon)
 
         self.anim_timer = QTimer(self)
         self.anim_timer.timeout.connect(self._tick_animation)
@@ -5609,33 +5658,57 @@ class GeminiQuotaWidget(QWidget):
         self._show_bubble(msg, theme=top_theme, hold_sec=hold_sec, items=items, priority="auto")
 
     # ---------- 同步与登录 ----------
+    def _is_login_window_open(self) -> bool:
+        return self._login_proc is not None and self._login_proc.poll() is None
+
     def open_login_window(self):
         if not self.browser_path:
             self.status_hint = "未检测到 Edge 或 Chrome"
             self._refresh_tooltip()
             return
-        write_log("打开登录窗口（释放后台内核并清空旧 API 会话）")
-        self.engine.stop()
+        write_log("打开登录窗口（强杀后台内核并清空旧 API 会话）")
+        self.engine.force_stop()
         self.engine.clear_all_sessions()
+        time.sleep(0.25)
         self.status_hint = "登录完成后请关闭浏览器，再单击星核刷新"
         self._refresh_tooltip()
-        subprocess.Popen([
-            self.browser_path,
-            f"--user-data-dir={PROFILE_DIR}",
-            "--disable-background-mode",
-            "--disable-component-update",
-            "--disable-background-networking",
-            "--disk-cache-size=10485760",
-            "--disable-default-apps",
-            "--no-first-run",
-            GEMINI_URL,
-        ])
+        try:
+            self._login_proc = subprocess.Popen(
+                [
+                    self.browser_path,
+                    f"--user-data-dir={PROFILE_DIR}",
+                    "--disable-background-mode",
+                    "--disable-component-update",
+                    "--disable-background-networking",
+                    "--disk-cache-size=10485760",
+                    "--disable-default-apps",
+                    "--no-first-run",
+                    GEMINI_URL,
+                ],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            write_log(f"登录浏览器已启动 PID={self._login_proc.pid}")
+        except Exception as e:
+            self._login_proc = None
+            write_log(f"打开登录窗口失败: {e}\n{traceback.format_exc()}")
+            self.status_hint = f"打开浏览器失败: {e}"
+            self._refresh_tooltip()
 
     def _on_auto_refresh_tick(self):
+        if self._is_login_window_open():
+            return
         if not self.busy and (PROFILE_DIR.exists() or self.engine.api_session):
             self.trigger_refresh()
 
     def trigger_refresh(self, manual: bool = False, force_model_sync: bool = False):
+        if self._is_login_window_open():
+            if manual:
+                self.status_hint = "请先关闭登录浏览器窗口后再刷新"
+                self._refresh_tooltip()
+                self.update()
+            return
         if self.busy:
             return
         self.busy = True
@@ -5673,6 +5746,7 @@ class GeminiQuotaWidget(QWidget):
     def _on_refresh_done(self, res: dict):
         self.busy = False
         self.manual_busy = False
+        self._login_proc: subprocess.Popen | None = None
         if res.get("ok"):
             self.has_error = False
             old_snapshot = dict(self.data)
@@ -5711,8 +5785,11 @@ class GeminiQuotaWidget(QWidget):
             self.status_hint = ""
             self._evaluate_dream_bubbles(old_snapshot, self.data)
         else:
-            self.has_error = True
-            self.status_hint = res.get("error", "同步失败")
+            if self._is_login_window_open():
+                self.status_hint = "登录完成后请关闭浏览器，再单击星核刷新"
+            else:
+                self.has_error = True
+                self.status_hint = res.get("error", "同步失败")
 
         if self.settings_win.isVisible():
             self.settings_win.sync_from_config()
