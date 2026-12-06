@@ -1,0 +1,18 @@
+# === 严禁上传的敏感会话与浏览器配置 ===
+browser_profile/
+*_session.json
+
+# === 本地运行期配置、缓存与日志 ===
+config.json
+quota_cache.json
+debug.log
+*.log
+
+# === Python / IDE 临时文件 ===
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.vscode/
+.idea/
