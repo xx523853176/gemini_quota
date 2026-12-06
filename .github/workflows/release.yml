@@ -38,6 +38,9 @@ jobs:
             --exclude-module numpy `
             --exclude-module scipy `
             --exclude-module PIL `
+            --exclude-module unittest `
+            --exclude-module pydoc `
+            --exclude-module doctest `
             --exclude-module PySide6.QtWebEngineCore `
             --exclude-module PySide6.QtWebEngineWidgets `
             --exclude-module PySide6.QtQuick `
@@ -45,7 +48,74 @@ jobs:
             --exclude-module PySide6.Qt3DCore `
             --exclude-module PySide6.QtMultimedia `
             --exclude-module PySide6.QtSql `
+            --exclude-module PySide6.QtNetwork `
+            --exclude-module PySide6.QtOpenGL `
+            --exclude-module PySide6.QtOpenGLWidgets `
+            --exclude-module PySide6.QtSvg `
+            --exclude-module PySide6.QtSvgWidgets `
+            --exclude-module PySide6.QtPdf `
+            --exclude-module PySide6.QtPdfWidgets `
+            --exclude-module PySide6.QtDBus `
+            --exclude-module PySide6.QtPrintSupport `
+            --exclude-module PySide6.QtTest `
+            --exclude-module PySide6.QtXml `
+            --exclude-module PySide6.QtShaderTools `
+            --exclude-module PySide6.QtConcurrent `
             gemini_quota.pyw
+
+      - name: Trim unused PySide6 binaries and assets
+        run: |
+          $distDir = "dist\GeminiQuota"
+          $beforeBytes = (Get-ChildItem $distDir -Recurse -File | Measure-Object -Property Length -Sum).Sum
+          $pysideDir = Join-Path $distDir "_internal\PySide6"
+          if (Test-Path $pysideDir) {
+            $dllPatterns = @(
+              "opengl32sw.dll",
+              "d3dcompiler_*.dll",
+              "Qt6Pdf*.dll",
+              "Qt6Network*.dll",
+              "Qt6OpenGL*.dll",
+              "Qt6Qml*.dll",
+              "Qt6Quick*.dll",
+              "Qt6Svg*.dll",
+              "Qt6VirtualKeyboard*.dll",
+              "Qt6DBus*.dll",
+              "Qt6ShaderTools*.dll",
+              "Qt6PrintSupport*.dll",
+              "Qt6Sql*.dll",
+              "Qt6Multimedia*.dll",
+              "Qt6Web*.dll",
+              "Qt6Test*.dll",
+              "Qt6Xml*.dll",
+              "Qt6Concurrent*.dll"
+            )
+            foreach ($pat in $dllPatterns) {
+              Get-ChildItem -Path $pysideDir -Filter $pat -File -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+            }
+
+            $unusedDirs = @(
+              "translations",
+              "qml",
+              "plugins\imageformats",
+              "plugins\iconengines",
+              "plugins\networkinformation",
+              "plugins\tls",
+              "plugins\generic",
+              "plugins\platforminputcontexts",
+              "plugins\multimedia",
+              "plugins\sqldrivers",
+              "plugins\printsupport",
+              "plugins\qmltooling"
+            )
+            foreach ($rel in $unusedDirs) {
+              $target = Join-Path $pysideDir $rel
+              if (Test-Path $target) {
+                Remove-Item -Path $target -Recurse -Force -ErrorAction SilentlyContinue
+              }
+            }
+          }
+          $afterBytes = (Get-ChildItem $distDir -Recurse -File | Measure-Object -Property Length -Sum).Sum
+          Write-Host ("Directory size before trim: {0:N2} MB -> after trim: {1:N2} MB (saved {2:N2} MB)" -f ($beforeBytes / 1MB), ($afterBytes / 1MB), (($beforeBytes - $afterBytes) / 1MB))
 
       - name: Assemble portable directory and zip
         id: pkg
@@ -58,7 +128,15 @@ jobs:
             $ver = "dev-$sha7"
           }
           $zipName = "GeminiQuota-$ver-win64.zip"
-          Compress-Archive -Path "dist\GeminiQuota" -DestinationPath $zipName -Force
+          Remove-Item -Path $zipName -Force -ErrorAction SilentlyContinue
+          if (Get-Command 7z -ErrorAction SilentlyContinue) {
+            & 7z a -tzip -mx=9 "$zipName" ".\dist\GeminiQuota" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "7z failed with exit code $LASTEXITCODE" }
+          } else {
+            Compress-Archive -Path "dist\GeminiQuota" -DestinationPath $zipName -CompressionLevel Optimal -Force
+          }
+          $zipMb = (Get-Item $zipName).Length / 1MB
+          Write-Host ("Final zip archive: {0} ({1:N2} MB)" -f $zipName, $zipMb)
           Add-Content -Path $env:GITHUB_OUTPUT -Value "ver=$ver"
           Add-Content -Path $env:GITHUB_OUTPUT -Value "zip_name=$zipName"
 
