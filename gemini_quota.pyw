@@ -2197,7 +2197,9 @@ class ExtremeQuotaEngine:
 
             peaks: list[dict] = []
             ready_empty_rounds = 0
-            for _ in range(10):
+            prev_sig = ""
+            stable_rounds = 0
+            for _ in range(12):
                 if self._abort_event.is_set():
                     return None
                 time.sleep(0.45)
@@ -2209,8 +2211,20 @@ class ExtremeQuotaEngine:
                         is_ready = bool(v.get("ready"))
                         if cur_peaks:
                             peaks = cur_peaks
-                            break
-                        if is_ready:
+                            ready_empty_rounds = 0
+                            all_three = all(
+                                x.get("rpdRaw") and x.get("rpmRaw") and x.get("tpmRaw")
+                                for x in cur_peaks
+                            )
+                            sig = json.dumps(cur_peaks, sort_keys=True, ensure_ascii=False)
+                            if sig == prev_sig:
+                                stable_rounds += 1
+                            else:
+                                prev_sig = sig
+                                stable_rounds = 0
+                            if all_three or stable_rounds >= 2:
+                                break
+                        elif is_ready:
                             ready_empty_rounds += 1
                             if ready_empty_rounds >= 3:
                                 break
