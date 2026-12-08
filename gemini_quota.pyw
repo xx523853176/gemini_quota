@@ -90,11 +90,19 @@ REFRESH_OPTIONS = [
     ("20分", 1200),
     ("关闭", 0),
 ]
+STUDIO_USAGE_INTERVAL_OPTIONS = [
+    ("1分", 1),
+    ("5分", 5),
+    ("15分", 15),
+    ("30分", 30),
+    ("仅手动", 0),
+]
 
 DEFAULT_CONFIG: dict = {
     "x": None,
     "y": None,
     "refresh_seconds": 300,
+    "studio_usage_interval_min": 5,
     "alpha_pct": 92,
     "keep_warm": True,
     "locked": False,
@@ -1262,16 +1270,45 @@ def parse_studio_rate_limits(rate_body: str, tier_body: str = "", dom_peaks: lis
     avail_all.sort(key=lambda x: _studio_model_rank(x["name"]))
     locked_all.sort(key=lambda x: _studio_model_rank(x["name"]))
 
-    top_usage = list(dom_peaks or [])
-    peak_pct = 0
+    top_usage: list[dict] = []
+    for raw_pk in (dom_peaks or []):
+        if not isinstance(raw_pk, dict):
+            continue
+        item = dict(raw_pk)
+        pm = item.get("primaryMetric")
+        if not pm:
+            q_up = str(item.get("qty") or "").upper()
+            if q_up.startswith("TPM"):
+                pm = "TPM"
+            elif q_up.startswith("RPM"):
+                pm = "RPM"
+            else:
+                pm = "RPD"
+            item["primaryMetric"] = pm
+        if "pct" not in item:
+            if item.get("rpdPct") is not None:
+                item["pct"] = item["rpdPct"]
+            else:
+                item["pct"] = max(float(item.get("tpmPct") or 0), float(item.get("rpmPct") or 0))
+        item["pct"] = round(float(item.get("pct") or 0), 1)
+        top_usage.append(item)
+
+    top_usage.sort(key=lambda x: (0 if x.get("primaryMetric") == "RPD" else 1, -float(x.get("pct") or 0)))
+    top_usage = top_usage[:6]
+
+    peak_metric = "RPD"
+    peak_pct: int | float = 0
     if top_usage:
-        peak_pct = max(int(round(float(x.get("pct", 0)))) for x in top_usage)
+        peak_metric = top_usage[0].get("primaryMetric") or "RPD"
+        raw_pct = float(top_usage[0].get("pct") or 0)
+        peak_pct = int(raw_pct) if raw_pct.is_integer() else round(raw_pct, 1)
 
     return {
         "ok": True,
         "tier": tier_label,
         "peakPct": peak_pct,
-        "topUsage": top_usage[:4],
+        "peakMetric": peak_metric,
+        "topUsage": top_usage,
         "availModels": [{"name": x["name"], "limit": x["limit"]} for x in avail_all[:6]],
         "lockedModels": locked_all[:5],
         "availCount": len(avail_all),
@@ -1333,35 +1370,107 @@ SCRAPE_JS = r"""
     };
   };
 
-  const parseModels = () => {
-    try {
-      const btns = [...document.querySelectorAll('button, [role="button"], [role="tab"]')];
-      const hasChat = btns.some(b => /^(对话|Chat)$/i.test(getLabel(b)));
-      const hasTask = btns.some(b => /^(任务|Task)$/i.test(getLabel(b)));
-      const picker = btns.find(b => /^(自动|Neon|Hydrogen|Carbon|4 Neon|4 Hydrogen|4 Carbon|快速|思考|Pro|Flash)$/i.test((b.innerText || '').trim()));
-      return { hasChat, hasTask, picker };
-    } catch (e) {
-      return { hasChat: false, hasTask: false, picker: null };
-    }
+  const ICON_SEL = 'mat-icon, .material-icons, .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, [fonticon], [data-mat-icon-name], svg, img';
+  const cleanText = (el) => {
+    const c = el.cloneNode(true);
+    c.querySelectorAll(ICON_SEL).forEach(ic => ic.remove());
+    return (c.innerText || c.textContent || '').replace(/\s+/g, ' ').trim();
   };
 
-  let modelInfo = null;
-  try {
-    const mi = parseModels();
-    if (mi.picker) {
-      mi.picker.click();
-      await sleep(650);
-      const pane = document.querySelector('.cdk-overlay-pane');
+  const findModeBtns = () => {
+    const btns = [...document.querySelectorAll('button, [role="button"], [role="tab"]')];
+    const chatBtn = btns.find(b => /^(对话|Chat)$/i.test(getLabel(b))) || null;
+    const taskBtn = btns.find(b => /^(任务|Task)$/i.test(getLabel(b))) || null;
+    return { chatBtn, taskBtn };
+  };
+
+  const findPicker = () => {
+    const btns = [...document.querySelectorAll('button, [role="button"], [role="tab"]')];
+    return btns.find(b => /^(自动|Auto|[\d.]+\s*(?:Hydrogen|Neon|Carbon|Argon)|Neon|Hydrogen|Carbon|快速|思考|Pro|Flash)$/i.test(cleanText(b))) || null;
+  };
+
+  const scanPickerMenu = async (pickerBtn) => {
+    try {
+      const ITEM_SEL = 'button, [role="menuitem"], [role="menuitemradio"], [role="option"], mat-option, li, [mat-menu-item], a, [aria-disabled="true"], div[class*="option"], div[class*="model"], div[class*="menu-item"]';
+      const SUB_OPT_SEL = 'button, [role="menuitem"], [role="menuitemradio"], [role="option"], mat-option, [aria-disabled="true"]';
+      const MODEL_LINE_RE = /^(自动|Auto|[\d.]+\s*(?:Hydrogen|Neon|Carbon|Argon|Pro|Flash|Ultra)|Gemini\b|Deep\s*Research|Orchestrator)/i;
+      const DESC_RE = /根据需求调整回答|日常帮助|更深入的分析|代码和复杂工作|快速、高效|深度适中|超级详尽/g;
+      const BADGE_LINE_RE = /^(升级|Upgrade|Ultra|New|新|Beta)$/i;
+      const TRAILING_BADGE_RE = /\s+(?:升级|Upgrade|Ultra|New|新|Beta)$/i;
+
+      const findTopPane = () => {
+        const panes = [...document.querySelectorAll('.cdk-overlay-pane')];
+        for (let i = panes.length - 1; i >= 0; i--) {
+          const p = panes[i];
+          const r = p.getBoundingClientRect();
+          if (r.width <= 40 || r.height <= 40) continue;
+          const st = getComputedStyle(p);
+          if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity || '1') <= 0) continue;
+          const items = p.querySelectorAll(ITEM_SEL);
+          if (items.length > 0) return { pane: p, count: items.length };
+        }
+        return null;
+      };
+
+      const extractModelName = (el) => {
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll(ICON_SEL).forEach(ic => ic.remove());
+        clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+        clone.querySelectorAll('div, p, li, h1, h2, h3, h4, h5, h6').forEach(blk => {
+          if (blk !== clone && blk.parentNode) blk.append('\n');
+        });
+        const raw = clone.innerText || clone.textContent || '';
+        const lines = raw
+          .split(/\r?\n/)
+          .map(s => s.replace(/\s+/g, ' ').trim())
+          .filter(Boolean);
+
+        const matched = lines.find(l => MODEL_LINE_RE.test(l));
+        if (matched) {
+          let name = matched.replace(DESC_RE, '').replace(TRAILING_BADGE_RE, '').trim();
+          if (name && name.length <= 40) return name;
+        }
+
+        const candLines = raw
+          .replace(DESC_RE, '')
+          .split(/\r?\n/)
+          .map(s => s.replace(/\s+/g, ' ').trim())
+          .filter(s => s && !BADGE_LINE_RE.test(s) && !/^(思考等级|Thinking\s*level)$/i.test(s));
+        let fallback = (candLines[0] || '').replace(TRAILING_BADGE_RE, '').trim();
+        if (!fallback || fallback.length > 40) return '';
+        return fallback;
+      };
+
+      pickerBtn.click();
+      let pane = null;
+      let lastCnt = -1;
+      for (let k = 0; k < 10; k++) {
+        await sleep(150);
+        const hit = findTopPane();
+        if (hit) {
+          pane = hit.pane;
+          if (hit.count === lastCnt) break;
+          lastCnt = hit.count;
+        }
+      }
+
+      const openList = [];
+      const lockedList = [];
+      const depths = [];
+      const debugItems = [];
+
       if (pane) {
-        const nodes = [...pane.querySelectorAll('button, [role="menuitem"], [role="menuitemradio"], [role="option"], mat-option, li, [mat-menu-item], a, div[class*="option"], div[class*="model-item"], div[class*="menu-item"]')];
+        await sleep(200);
+        const latest = findTopPane();
+        if (latest) pane = latest.pane;
+        const nodes = [...pane.querySelectorAll(ITEM_SEL)];
         const modelMap = new Map();
-        const depths = [];
         for (const n of nodes) {
-          if (n.tagName !== 'BUTTON' && n.querySelectorAll('button, [role="menuitem"], [role="menuitemradio"], [role="option"], mat-option').length > 1) {
+          if (n.tagName !== 'BUTTON' && n.querySelectorAll(SUB_OPT_SEL).length > 1) {
             continue;
           }
           const t = (n.innerText || '').replace(/\s+/g, ' ').trim();
-          if (!t || t === '思考等级') continue;
+          if (!t || /^(思考等级|Thinking\s*level|快速、高效|深度适中|超级详尽)$/i.test(t)) continue;
           const mDepth = t.match(/^(低|中|高|Low|Medium|High)(?:\s|$)/i);
           if (mDepth) {
             if (!depths.includes(mDepth[1])) depths.push(mDepth[1]);
@@ -1382,13 +1491,14 @@ SCRAPE_JS = r"""
           const opacityStr = getComputedStyle(n).opacity || '1';
           const isLocked = Boolean(n.disabled)
             || n.getAttribute('aria-disabled') === 'true'
+            || Boolean(n.closest('[aria-disabled="true"], [disabled]'))
             || /disabled|locked|upgrade|ultra/i.test(typeof n.className === 'string' ? n.className : '')
             || /升级|Upgrade|Ultra|仅限/i.test(t)
             || /锁|lock|升级|Upgrade|Ultra/i.test(ariaLabel)
             || hasLockIcon
             || parseFloat(opacityStr) < 0.78;
-          const cleanName = t.replace(/根据需求调整回答|日常帮助|更深入的分析|代码和复杂工作/g, '').trim();
-          if (!cleanName || cleanName.length > 48) continue;
+          const cleanName = extractModelName(n);
+          if (!cleanName || cleanName.length > 40) continue;
           const diag = {
             tag: n.tagName.toLowerCase(),
             disabled: Boolean(n.disabled),
@@ -1405,24 +1515,58 @@ SCRAPE_JS = r"""
             modelMap.set(cleanName, { name: cleanName, locked: isLocked, diag });
           }
         }
-        const chatModels = [];
-        const lockedModels = [];
-        const debugItems = [];
         for (const entry of modelMap.values()) {
-          if (entry.locked) lockedModels.push(entry.name);
-          else chatModels.push(entry.name);
+          if (entry.locked) lockedList.push(entry.name);
+          else openList.push(entry.name);
           debugItems.push(entry.diag);
         }
-        modelInfo = {
-          chat: chatModels,
-          locked: lockedModels,
-          depths: depths.length ? depths : ['低', '中', '高'],
-          hasTask: mi.hasTask,
-          debugItems,
-        };
       }
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      await sleep(160);
+      await sleep(180);
+      return { open: openList, locked: lockedList, depths, debugItems };
+    } catch (e) {
+      return { open: [], locked: [], depths: [], debugItems: [] };
+    }
+  };
+
+  let modelInfo = null;
+  try {
+    const { chatBtn, taskBtn } = findModeBtns();
+    const chatPicker = findPicker();
+    if (chatPicker) {
+      const chatRes = await scanPickerMenu(chatPicker);
+      let taskModels = [];
+      let taskLocked = [];
+      let taskDepths = [];
+      if (taskBtn) {
+        try {
+          taskBtn.click();
+          await sleep(450);
+          const taskPicker = findPicker();
+          if (taskPicker) {
+            const taskRes = await scanPickerMenu(taskPicker);
+            taskModels = taskRes.open;
+            taskLocked = taskRes.locked;
+            taskDepths = taskRes.depths;
+          }
+        } catch (e) {}
+        if (chatBtn) {
+          try {
+            chatBtn.click();
+            await sleep(250);
+          } catch (e) {}
+        }
+      }
+      const mergedLocked = [...new Set([...chatRes.locked, ...taskLocked])];
+      modelInfo = {
+        chat: chatRes.open,
+        task: taskModels,
+        taskDepths,
+        locked: mergedLocked,
+        depths: chatRes.depths.length ? chatRes.depths : ['低', '中', '高'],
+        hasTask: Boolean(taskBtn),
+        debugItems: chatRes.debugItems,
+      };
     }
   } catch (e) {}
 
@@ -1513,33 +1657,113 @@ AGY_NAV_MODELS_JS = r"""
 STUDIO_SCRAPE_PEAKS_JS = r"""
 (() => {
   try {
+    const ICON_SEL = 'mat-icon, .material-icons, .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, [fonticon], [data-mat-icon-name], svg';
+    const cleanCellText = (el) => {
+      if (!el) return '';
+      const clone = el.cloneNode(true);
+      clone.querySelectorAll(ICON_SEL).forEach(ic => ic.remove());
+      return (clone.innerText || clone.textContent || '').replace(/\s+/g, ' ').trim();
+    };
+    const isInvalidModel = (s) => !s || /^(warning|check|check_circle|error|info|模型|Model)$/i.test(s);
     const rows = [...document.querySelectorAll('table tr, [role="row"]')];
-    const peaks = [];
+    let modelIdx = -1, rpmIdx = -1, tpmIdx = -1, rpdIdx = -1;
     for (const r of rows) {
-      const cells = [...r.querySelectorAll('td, [role="cell"]')].map(c => (c.innerText || '').replace(/\s+/g, ' ').trim());
-      if (cells.length < 5) continue;
-      const model = cells[0];
-      if (!model || model === '模型') continue;
-      const parseFrac = (s) => {
-        const m = s.match(/([\d.,]+)\s*([KMB]?)\s*\/\s*([\d.,]+)\s*([KMB]?)/i);
-        if (!m) return null;
-        const mul = (u) => ({'':1,'K':1e3,'M':1e6,'B':1e9}[(u||'').toUpperCase()] || 1);
-        const cur = parseFloat(m[1].replace(/,/g, '')) * mul(m[2]);
-        const lim = parseFloat(m[3].replace(/,/g, '')) * mul(m[4]);
-        if (!lim || lim <= 0) return null;
-        return { cur, lim, pct: Math.min(100, Math.round((cur / lim) * 1000) / 10), raw: s };
-      };
-      const rpm = parseFrac(cells[2]);
-      const tpm = parseFrac(cells[3]);
-      const rpd = parseFrac(cells[4]);
-      const best = [rpd && {k:'RPD', ...rpd}, tpm && {k:'TPM', ...tpm}, rpm && {k:'RPM', ...rpm}].filter(Boolean).sort((a,b) => b.pct - a.pct)[0];
-      if (best && best.cur > 0) {
-        peaks.push({ name: model, pct: best.pct, qty: `${best.k} ${best.raw}`, reset: '太平洋时间 00:00 重置' });
+      const hdrs = [...r.querySelectorAll('th, [role="columnheader"]')];
+      if (!hdrs.length) continue;
+      hdrs.forEach((h, idx) => {
+        const ht = cleanCellText(h);
+        if (modelIdx < 0 && /模型|Model/i.test(ht)) modelIdx = idx;
+        else if (rpmIdx < 0 && /\bRPM\b/i.test(ht)) rpmIdx = idx;
+        else if (tpmIdx < 0 && /\bTPM\b/i.test(ht)) tpmIdx = idx;
+        else if (rpdIdx < 0 && /\bRPD\b/i.test(ht)) rpdIdx = idx;
+      });
+      if (rpmIdx >= 0 || tpmIdx >= 0 || rpdIdx >= 0) break;
+    }
+
+    const peaks = [];
+    let ready = false;
+    const parseFrac = (s) => {
+      const m = (s || '').match(/([\d.,]+)\s*([KMB]?)\s*\/\s*([\d.,]+)\s*([KMB]?)/i);
+      if (!m) return null;
+      const mul = (u) => ({'':1,'K':1e3,'M':1e6,'B':1e9}[(u||'').toUpperCase()] || 1);
+      const cur = parseFloat(m[1].replace(/,/g, '')) * mul(m[2]);
+      const lim = parseFloat(m[3].replace(/,/g, '')) * mul(m[4]);
+      if (!lim || lim <= 0) return null;
+      const raw = `${m[1]}${(m[2] || '').toUpperCase()}/${m[3]}${(m[4] || '').toUpperCase()}`;
+      return { cur, lim, pct: Math.min(100, Math.round((cur / lim) * 1000) / 10), raw };
+    };
+    const hasHeaderCols = rpmIdx >= 0 || tpmIdx >= 0 || rpdIdx >= 0;
+    for (const r of rows) {
+      const cellEls = [...r.querySelectorAll('td, [role="cell"]')];
+      if (cellEls.length < 4) continue;
+      const cells = cellEls.map(c => cleanCellText(c));
+      let model = '';
+      if (modelIdx >= 0 && modelIdx < cells.length) {
+        model = cells[modelIdx];
+      } else {
+        model = cells.find(c => !isInvalidModel(c) && !/\d\s*\/\s*[\d.]/.test(c) && !/^[-–—\s\d.,%KMB]+$/i.test(c)) || '';
+      }
+      if (isInvalidModel(model)) continue;
+
+      let rpm = null, tpm = null, rpd = null;
+      if (hasHeaderCols) {
+        rpm = (rpmIdx >= 0 && rpmIdx < cells.length) ? parseFrac(cells[rpmIdx]) : null;
+        tpm = (tpmIdx >= 0 && tpmIdx < cells.length) ? parseFrac(cells[tpmIdx]) : null;
+        rpd = (rpdIdx >= 0 && rpdIdx < cells.length) ? parseFrac(cells[rpdIdx]) : null;
+        const idxList = [rpmIdx, tpmIdx, rpdIdx].filter(i => i >= 0 && i < cells.length);
+        if (rpm || tpm || rpd || idxList.some(i => /\d\s*\/\s*[\d.]/.test(cells[i]))) {
+          ready = true;
+        }
+      } else {
+        const fracCells = [];
+        for (const c of cells) {
+          if (/\d\s*\/\s*[\d.]/.test(c)) ready = true;
+          const f = parseFrac(c);
+          if (f) fracCells.push(f);
+        }
+        if (fracCells.length >= 1) rpm = fracCells[0];
+        if (fracCells.length >= 2) tpm = fracCells[1];
+        if (fracCells.length >= 3) rpd = fracCells[2];
+      }
+      const hasCall = (rpd && rpd.cur > 0) || (rpm && rpm.cur > 0) || (tpm && tpm.cur > 0);
+      if (hasCall) {
+        let primary = null;
+        if (rpd) {
+          primary = { k: 'RPD', pct: rpd.pct, raw: rpd.raw };
+        } else {
+          const alts = [
+            tpm && { k: 'TPM', pct: tpm.pct, raw: tpm.raw },
+            rpm && { k: 'RPM', pct: rpm.pct, raw: rpm.raw },
+          ].filter(Boolean);
+          alts.sort((a, b) => b.pct - a.pct);
+          primary = alts[0];
+        }
+        if (primary) {
+          peaks.push({
+            name: model,
+            rpdPct: rpd ? rpd.pct : null,
+            rpdRaw: rpd ? rpd.raw : '',
+            rpmPct: rpm ? rpm.pct : null,
+            rpmRaw: rpm ? rpm.raw : '',
+            tpmPct: tpm ? tpm.pct : null,
+            tpmRaw: tpm ? tpm.raw : '',
+            pct: primary.pct,
+            primaryMetric: primary.k,
+            qty: `${primary.k} ${primary.raw}`,
+            reset: '太平洋时间 00:00 重置',
+          });
+        }
       }
     }
-    return peaks.sort((a, b) => b.pct - a.pct).slice(0, 4);
+    peaks.sort((a, b) => {
+      const ar = a.primaryMetric === 'RPD' ? 0 : 1;
+      const br = b.primaryMetric === 'RPD' ? 0 : 1;
+      if (ar !== br) return ar - br;
+      return b.pct - a.pct;
+    });
+    return { ready, peaks: peaks.slice(0, 6) };
   } catch (e) {
-    return [];
+    return { ready: false, peaks: [] };
   }
 })()
 """
@@ -1574,8 +1798,11 @@ class ExtremeQuotaEngine:
         AGY_SESSION_FILE.write_text(json.dumps(sess, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def _save_studio_session(self, sess: dict):
-        self.studio_session = sess
-        STUDIO_SESSION_FILE.write_text(json.dumps(sess, ensure_ascii=False, indent=2), encoding="utf-8")
+        data = dict(sess)
+        if "peaks_updated_at" not in data:
+            data["peaks_updated_at"] = data.get("captured_at") or time.time()
+        self.studio_session = data
+        STUDIO_SESSION_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def _load_api_session(self) -> dict | None:
         try:
@@ -1953,20 +2180,78 @@ class ExtremeQuotaEngine:
                     cdp.call("Runtime.evaluate", {"expression": "document.readyState", "returnByValue": True}, deadline_sec=2.0)
                 except Exception:
                     pass
-                if i >= 10 and any(
-                    "ListModelRateLimits" in ((ev.get("params") or {}).get("request") or {}).get("url", "")
-                    for ev in cdp.events if ev.get("method") == "Network.requestWillBeSent"
+                rate_rids = {
+                    (ev.get("params") or {}).get("requestId")
+                    for ev in cdp.events
+                    if ev.get("method") == "Network.requestWillBeSent"
+                    and "ListModelRateLimits" in (((ev.get("params") or {}).get("request") or {}).get("url", ""))
+                }
+                if rate_rids and (
+                    i >= 8 or any(
+                        ev.get("method") == "Network.loadingFinished"
+                        and (ev.get("params") or {}).get("requestId") in rate_rids
+                        for ev in cdp.events
+                    )
                 ):
                     break
 
-            peaks = []
-            try:
-                pk_res = cdp.call("Runtime.evaluate", {"expression": STUDIO_SCRAPE_PEAKS_JS, "returnByValue": True}, deadline_sec=4.0)
-                v = pk_res.get("result", {}).get("result", {}).get("value")
-                if isinstance(v, list):
-                    peaks = v
-            except Exception:
-                pass
+            peaks: list[dict] = []
+            ready_empty_rounds = 0
+            for _ in range(10):
+                if self._abort_event.is_set():
+                    return None
+                time.sleep(0.45)
+                try:
+                    pk_res = cdp.call("Runtime.evaluate", {"expression": STUDIO_SCRAPE_PEAKS_JS, "returnByValue": True}, deadline_sec=4.0)
+                    v = pk_res.get("result", {}).get("result", {}).get("value")
+                    if isinstance(v, dict):
+                        cur_peaks = v.get("peaks") if isinstance(v.get("peaks"), list) else []
+                        is_ready = bool(v.get("ready"))
+                        if cur_peaks:
+                            peaks = cur_peaks
+                            break
+                        if is_ready:
+                            ready_empty_rounds += 1
+                            if ready_empty_rounds >= 3:
+                                break
+                    elif isinstance(v, list) and v:
+                        peaks = v
+                        break
+                except Exception:
+                    pass
+
+            probed_endpoints: list[str] = []
+            seen_endpoints: set[str] = set()
+            static_exts = (".js", ".mjs", ".css", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".woff", ".woff2", ".ttf", ".ico", ".map")
+            for ev in cdp.events:
+                if ev.get("method") != "Network.requestWillBeSent":
+                    continue
+                u = (((ev.get("params") or {}).get("request") or {}).get("url", ""))
+                if not u:
+                    continue
+                try:
+                    sp = urllib.parse.urlsplit(u)
+                except Exception:
+                    continue
+                if sp.scheme.lower() not in ("http", "https"):
+                    continue
+                host = (sp.hostname or "").lower()
+                if not any(host == d or host.endswith("." + d) for d in ("aistudio.google.com", "clients6.google.com", "googleapis.com")):
+                    continue
+                path = sp.path or "/"
+                low_path = path.lower()
+                if low_path.endswith(static_exts):
+                    continue
+                if "ListModelRateLimits" in path or "GetAiStudioBenefitTier" in path:
+                    continue
+                segs = [s for s in low_path.strip("/").split("/") if s]
+                if any(s in ("log", "logs", "gen_204") or s.startswith("log.") for s in segs):
+                    continue
+                ep = f"{host}{path}"
+                if ep not in seen_endpoints:
+                    seen_endpoints.add(ep)
+                    probed_endpoints.append(ep)
+            write_log(f"AI Studio 附带接口探测: {json.dumps(probed_endpoints, ensure_ascii=False)}")
 
             req_map: dict[str, dict] = {}
             finished: list[str] = []
@@ -2021,12 +2306,14 @@ class ExtremeQuotaEngine:
                     cookies = {c["name"]: c["value"] for c in ck_list if "name" in c and "value" in c}
                 except Exception:
                     cookies = {}
+                now_ts = time.time()
                 self._save_studio_session({
                     "rate_req": rate_req,
                     "tier_req": tier_req,
                     "cookies": cookies,
                     "last_peaks": peaks,
-                    "captured_at": time.time(),
+                    "captured_at": now_ts,
+                    "peaks_updated_at": now_ts,
                 })
                 captured = True
 
@@ -2049,6 +2336,8 @@ class ExtremeQuotaEngine:
         keep_warm: bool = True,
         on_stage=None,
         force_gemini_cdp: bool = False,
+        force_studio_cdp: bool = False,
+        studio_usage_interval_min: int = 5,
     ) -> dict:
         """统一多源刷新：所有直连优先，缺失或失效的来源在同一把锁内串行走无头内核，零抢锁冲突"""
         self._abort_event.clear()
@@ -2085,13 +2374,26 @@ class ExtremeQuotaEngine:
             return out
 
         need_studio_cdp = False
+        studio_fallback_allowed = False
         if want_studio:
-            s_res = self._try_direct_studio()
-            if s_res:
-                out["studio"] = s_res
-                out["ok"] = True
-            else:
+            sess = self.studio_session
+            peaks_ts = 0.0
+            if isinstance(sess, dict):
+                peaks_ts = float(sess.get("peaks_updated_at") or sess.get("captured_at") or 0.0)
+            iv_min = int(studio_usage_interval_min)
+            studio_stale = bool(force_studio_cdp) or (
+                iv_min > 0 and (not peaks_ts or (time.time() - peaks_ts) >= iv_min * 60)
+            )
+            if studio_stale:
                 need_studio_cdp = True
+                studio_fallback_allowed = bool(sess)
+            else:
+                s_res = self._try_direct_studio()
+                if s_res:
+                    out["studio"] = s_res
+                    out["ok"] = True
+                else:
+                    need_studio_cdp = True
 
         if (need_agy_cdp or need_studio_cdp) and not self._abort_event.is_set():
             with self.lock:
@@ -2106,7 +2408,7 @@ class ExtremeQuotaEngine:
                         if a_res.get("mode") == "cdp":
                             all_api_ok = False
                 if need_studio_cdp and not self._abort_event.is_set():
-                    self.studio_session = None
+                    prev_studio_sess = self.studio_session
                     s_res = self._fetch_studio_cdp_unlocked(on_stage=on_stage)
                     if s_res:
                         out["studio"] = s_res
@@ -2114,6 +2416,14 @@ class ExtremeQuotaEngine:
                             out["ok"] = True
                         if s_res.get("mode") == "cdp":
                             all_api_ok = False
+                    elif studio_fallback_allowed and prev_studio_sess and not self._abort_event.is_set():
+                        self.studio_session = prev_studio_sess
+                        fb_res = self._try_direct_studio()
+                        if fb_res:
+                            out["studio"] = fb_res
+                            out["ok"] = True
+                    elif not studio_fallback_allowed:
+                        self.studio_session = None
                 if self._abort_event.is_set() or (all_api_ok and self.api_session) or not keep_warm:
                     self._stop_unlocked()
 
@@ -3305,7 +3615,7 @@ class DreamBubble(QWidget):
 
 # ================= 3. 结构化分区悬停详情浮窗（双子卡防串行 + 胶囊模型分组） =================
 class CosmicTooltip(QWidget):
-    TIP_W = 356
+    TIP_W = 388
 
     def __init__(self):
         super().__init__(None, Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowTransparentForInput)
@@ -3358,6 +3668,7 @@ class CosmicTooltip(QWidget):
         inner_w = self.TIP_W - 28.0
         cards = self._payload.get("cards") or []
         chan_rows = self._payload.get("channels") or []
+        usage_rows = self._payload.get("usageDetails") or []
         groups = self._payload.get("modelGroups") or []
         foot = self._payload.get("foot", "")
 
@@ -3370,13 +3681,20 @@ class CosmicTooltip(QWidget):
                 h += ch
                 if r_idx < len(card_rows) - 1:
                     h += 8.0
-            if chan_rows or groups or foot:
+            if chan_rows or usage_rows or groups or foot:
                 h += 10.0
 
         if chan_rows:
             h += len(chan_rows) * 26.0
-            if groups or foot:
+            if usage_rows or groups or foot:
                 h += 6.0
+
+        if usage_rows:
+            h += 12.0  # divider top 2.0 + bottom 10.0
+            h += 22.0  # section title
+            h += len(usage_rows) * 40.0 + max(0, len(usage_rows) - 1) * 4.0
+            if groups or foot:
+                h += 8.0
 
         if groups:
             h += 12.0  # divider top 2.0 + bottom 10.0
@@ -3452,6 +3770,7 @@ class CosmicTooltip(QWidget):
 
         cards = self._payload.get("cards") or []
         chan_rows = self._payload.get("channels") or []
+        usage_rows = self._payload.get("usageDetails") or []
         groups = self._payload.get("modelGroups") or []
         foot = self._payload.get("foot", "")
 
@@ -3459,6 +3778,8 @@ class CosmicTooltip(QWidget):
         if cards:
             gap = 8.0
             cw = (inner_w - gap) / 2.0
+            fm_s = QFontMetricsF(self._font_small)
+            fm_b = QFontMetricsF(self._font_body)
             card_rows = self._cards_rows_with_heights(cards)
             for r_idx, (chunk, ch) in enumerate(card_rows):
                 for col, c in enumerate(chunk):
@@ -3471,7 +3792,8 @@ class CosmicTooltip(QWidget):
 
                     p.setFont(self._font_small)
                     p.setPen(QColor("#a8bce3"))
-                    p.drawText(QRectF(cx + 10, cy + 7, cw - 20, 16), Qt.AlignVCenter | Qt.AlignLeft, c.get("title", ""))
+                    title_txt = fm_s.elidedText(c.get("title", ""), Qt.ElideRight, cw - 20)
+                    p.drawText(QRectF(cx + 10, cy + 7, cw - 20, 16), Qt.AlignVCenter | Qt.AlignLeft, title_txt)
 
                     p.setFont(self._font_val)
                     p.setPen(QColor(c.get("color", "#ffffff")))
@@ -3479,22 +3801,29 @@ class CosmicTooltip(QWidget):
 
                     qty_txt = (c.get("qty") or "").strip()
                     if qty_txt and qty_txt != "—":
-                        p.setFont(self._font_body)
+                        if fm_b.horizontalAdvance(qty_txt) <= cw - 20:
+                            p.setFont(self._font_body)
+                            disp_qty = qty_txt
+                        else:
+                            p.setFont(self._font_small)
+                            disp_qty = fm_s.elidedText(qty_txt, Qt.ElideRight, cw - 20)
                         p.setPen(QColor("#e4eeff"))
-                        p.drawText(QRectF(cx + 10, cy + 54, cw - 20, 16), Qt.AlignVCenter | Qt.AlignLeft, qty_txt)
+                        p.drawText(QRectF(cx + 10, cy + 54, cw - 20, 16), Qt.AlignVCenter | Qt.AlignLeft, disp_qty)
 
                         p.setFont(self._font_small)
                         p.setPen(QColor("#8fa4cc"))
-                        p.drawText(QRectF(cx + 10, cy + 72, cw - 20, 14), Qt.AlignVCenter | Qt.AlignLeft, c.get("reset", ""))
+                        rst_txt = fm_s.elidedText(c.get("reset", ""), Qt.ElideRight, cw - 20)
+                        p.drawText(QRectF(cx + 10, cy + 72, cw - 20, 14), Qt.AlignVCenter | Qt.AlignLeft, rst_txt)
                     else:
                         p.setFont(self._font_small)
                         p.setPen(QColor("#8fa4cc"))
-                        p.drawText(QRectF(cx + 10, cy + 58, cw - 20, 16), Qt.AlignVCenter | Qt.AlignLeft, c.get("reset", ""))
+                        rst_txt = fm_s.elidedText(c.get("reset", ""), Qt.ElideRight, cw - 20)
+                        p.drawText(QRectF(cx + 10, cy + 58, cw - 20, 16), Qt.AlignVCenter | Qt.AlignLeft, rst_txt)
 
                 y += ch
                 if r_idx < len(card_rows) - 1:
                     y += gap
-            if chan_rows or groups or foot:
+            if chan_rows or usage_rows or groups or foot:
                 y += 10.0
 
         # 通道总览行（星核悬停专用，不重复显示额度）
@@ -3506,8 +3835,50 @@ class CosmicTooltip(QWidget):
                 p.setPen(QColor(ch_item.get("color", "#93c5fd")))
                 p.drawText(QRectF(left + inner_w * 0.38, y, inner_w * 0.62, 22), Qt.AlignVCenter | Qt.AlignRight, ch_item.get("status", ""))
                 y += 26.0
-            if groups or foot:
+            if usage_rows or groups or foot:
                 y += 6.0
+
+        # 按模型拆分的调用明细（AI Studio 专用）
+        if usage_rows:
+            y += 2.0
+            p.setPen(QPen(QColor(255, 255, 255, 28), 0.9))
+            p.drawLine(QPointF(left, y), QPointF(right, y))
+            y += 10.0
+
+            p.setFont(self._font_sub)
+            p.setPen(QColor("#5eead4"))
+            p.drawText(QRectF(left, y, inner_w, 18), Qt.AlignVCenter | Qt.AlignLeft, "◆ 按模型调用明细")
+            y += 22.0
+
+            fm_sub = QFontMetricsF(self._font_sub)
+            fm_sm = QFontMetricsF(self._font_small)
+            for u_idx, u in enumerate(usage_rows):
+                row_box = QRectF(left, y, inner_w, 40.0)
+                p.setPen(QPen(QColor(45, 212, 191, 52), 0.8))
+                p.setBrush(QColor(45, 212, 191, 14))
+                p.drawRoundedRect(row_box, 7.0, 7.0)
+
+                pct_txt = f"{float(u.get('pct', 0)):g}%"
+                pct_w = max(36.0, fm_sub.horizontalAdvance(pct_txt) + 6.0)
+                p.setFont(self._font_sub)
+                p.setPen(QColor(u.get("color", "#e8f1ff")))
+                p.drawText(QRectF(left + inner_w - 10.0 - pct_w, y + 5.0, pct_w, 15.0), Qt.AlignVCenter | Qt.AlignRight, pct_txt)
+
+                name_max_w = inner_w - 20.0 - pct_w - 8.0
+                name_txt = fm_sub.elidedText(u.get("name", "模型"), Qt.ElideRight, name_max_w)
+                p.setPen(QColor("#ebf3ff"))
+                p.drawText(QRectF(left + 10.0, y + 5.0, name_max_w, 15.0), Qt.AlignVCenter | Qt.AlignLeft, name_txt)
+
+                p.setFont(self._font_small)
+                p.setPen(QColor("#9fb5dc"))
+                det_txt = fm_sm.elidedText(u.get("detail", ""), Qt.ElideRight, inner_w - 20.0)
+                p.drawText(QRectF(left + 10.0, y + 21.0, inner_w - 20.0, 14.0), Qt.AlignVCenter | Qt.AlignLeft, det_txt)
+
+                y += 40.0
+                if u_idx < len(usage_rows) - 1:
+                    y += 4.0
+            if groups or foot:
+                y += 8.0
 
         # 分组胶囊模型列表
         if groups:
@@ -3570,6 +3941,7 @@ class CosmicSettingsWindow(QWidget):
         self.setFixedWidth(426)
         self._drag_offset: QPoint | None = None
         self._freq_buttons: dict[int, QPushButton] = {}
+        self._studio_iv_buttons: dict[int, QPushButton] = {}
         self._build_ui()
 
     def _make_card(self) -> tuple[QFrame, QVBoxLayout]:
@@ -3649,7 +4021,7 @@ class CosmicSettingsWindow(QWidget):
         root.setSpacing(10)
 
         top = QHBoxLayout()
-        title = QLabel("✦ Gemini 多源星光偏好设置")
+        title = QLabel("✦ Google AI 多源额度监控挂件 · 偏好设置")
         title.setObjectName("title")
         close_btn = QPushButton("×")
         close_btn.setObjectName("closeBtn")
@@ -3714,6 +4086,20 @@ class CosmicSettingsWindow(QWidget):
             self._freq_buttons[secs] = btn
             freq_row.addWidget(btn)
         l1.addLayout(freq_row)
+
+        studio_iv_row = QHBoxLayout()
+        studio_iv_row.setSpacing(5)
+        lbl_studio_iv = QLabel("AI Studio 用量")
+        lbl_studio_iv.setObjectName("hint")
+        studio_iv_row.addWidget(lbl_studio_iv)
+        for label, mins in STUDIO_USAGE_INTERVAL_OPTIONS:
+            btn = QPushButton(label)
+            btn.setObjectName("pillBtn")
+            btn.setMinimumHeight(28)
+            btn.clicked.connect(lambda _=False, m=mins: self._select_studio_interval(m))
+            self._studio_iv_buttons[mins] = btn
+            studio_iv_row.addWidget(btn, 1)
+        l1.addLayout(studio_iv_row)
 
         self.chk_warm = QCheckBox("直连失效时保留后台浏览器（省去重启耗时）")
         self.chk_warm.toggled.connect(self._on_warm_toggled)
@@ -3828,6 +4214,11 @@ class CosmicSettingsWindow(QWidget):
             btn.setProperty("active", cfg["refresh_seconds"] == secs)
             btn.style().unpolish(btn)
             btn.style().polish(btn)
+        studio_iv = int(cfg.get("studio_usage_interval_min", 5))
+        for mins, btn in self._studio_iv_buttons.items():
+            btn.setProperty("active", studio_iv == mins)
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
         self.chk_warm.setChecked(cfg["keep_warm"])
         self.slider_alpha.setValue(cfg["alpha_pct"])
         self.lbl_alpha.setText(f"透明度：{cfg['alpha_pct']}%")
@@ -3866,6 +4257,10 @@ class CosmicSettingsWindow(QWidget):
 
     def _select_freq(self, secs: int):
         self.owner.set_refresh_seconds(secs)
+        self.sync_from_config()
+
+    def _select_studio_interval(self, mins: int):
+        self.owner.set_studio_usage_interval(mins)
         self.sync_from_config()
 
     def _on_warm_toggled(self, checked: bool):
@@ -3966,7 +4361,7 @@ class GeminiQuotaWidget(QWidget):
     def __init__(self):
         super().__init__(None)
         prune_debug_log()
-        write_log("=== 挂件启动 (多源星光 HUD 版) ===")
+        write_log("=== Google AI 多源额度监控挂件启动 ===")
         cleanup_orphan_headless_fast()
         auto_trim_browser_cache()
 
@@ -4004,6 +4399,7 @@ class GeminiQuotaWidget(QWidget):
         }
         self.busy = False
         self.manual_busy = False
+        self._pending_model_sync = False
         self._login_proc: subprocess.Popen | None = None
         self._orbit_boost = 1.0
         self.has_error = False
@@ -4116,13 +4512,19 @@ class GeminiQuotaWidget(QWidget):
                 ],
             })
         if self.config.get("show_studio", False):
+            studio_top = studio.get("topUsage") or []
+            studio_metric = studio.get("peakMetric")
+            if not studio_metric and studio_top:
+                q0 = str(studio_top[0].get("qty") or "").upper()
+                studio_metric = "TPM" if q0.startswith("TPM") else ("RPM" if q0.startswith("RPM") else "RPD")
+            studio_lbl = "速率" if (studio_top and studio_metric in ("TPM", "RPM")) else "今日"
             groups.append({
                 "key": "studio",
                 "title": "AI STUDIO (API)",
                 "color": QColor("#2dd4bf"),
                 "title_color": QColor("#5eead4"),
                 "rows": [
-                    ("studio_peak", "峰值", studio.get("peakPct")),
+                    ("studio_peak", studio_lbl, studio.get("peakPct")),
                 ],
             })
         if not groups:
@@ -4166,10 +4568,17 @@ class GeminiQuotaWidget(QWidget):
         else:
             ref_sec = DEFAULT_CONFIG["refresh_seconds"]
 
+        try:
+            raw_studio_iv = raw.get("studio_usage_interval_min", DEFAULT_CONFIG["studio_usage_interval_min"])
+            studio_iv = DEFAULT_CONFIG["studio_usage_interval_min"] if raw_studio_iv is None else max(0, int(raw_studio_iv))
+        except (TypeError, ValueError):
+            studio_iv = DEFAULT_CONFIG["studio_usage_interval_min"]
+
         return {
             "x": raw.get("x", DEFAULT_CONFIG["x"]),
             "y": raw.get("y", DEFAULT_CONFIG["y"]),
             "refresh_seconds": ref_sec,
+            "studio_usage_interval_min": studio_iv,
             "alpha_pct": max(30, min(100, int(raw.get("alpha_pct", DEFAULT_CONFIG["alpha_pct"])))),
             "keep_warm": bool(raw.get("keep_warm", DEFAULT_CONFIG["keep_warm"])),
             "locked": bool(raw.get("locked", DEFAULT_CONFIG["locked"])),
@@ -4302,7 +4711,7 @@ class GeminiQuotaWidget(QWidget):
         self.tray_menu.aboutToHide.connect(self._schedule_reinforce_topmost)
 
         self.tray = QSystemTrayIcon(self._make_star_icon(), self)
-        self.tray.setToolTip("Gemini 用量星光挂件\n单击：显示/隐藏 | 双击：强制解锁")
+        self.tray.setToolTip("Google AI 多源额度监控挂件\n单击：显示/隐藏 | 双击：强制解锁")
         self.tray.setContextMenu(self.tray_menu)
         self.tray.activated.connect(self._on_tray_activated)
         self.tray.show()
@@ -4398,6 +4807,10 @@ class GeminiQuotaWidget(QWidget):
         self.config["refresh_seconds"] = secs
         self._save_config()
         self._apply_refresh_schedule()
+
+    def set_studio_usage_interval(self, mins: int):
+        self.config["studio_usage_interval_min"] = max(0, int(mins))
+        self._save_config()
 
     def _apply_refresh_schedule(self):
         self.refresh_timer.stop()
@@ -4610,8 +5023,13 @@ class GeminiQuotaWidget(QWidget):
 
     def _overall_max_pct_and_mode(self) -> tuple[float, bool]:
         groups = self._enabled_groups()
-        vals = [float(v) for g in groups for _, _, v in g["rows"] if v is not None]
-        max_pct = max(vals) if vals else 0.0
+        non_studio = [g for g in groups if g.get("key") != "studio"]
+        if non_studio:
+            primary_vals = [float(v) for g in non_studio for _, _, v in g["rows"] if v is not None]
+            max_pct = max(primary_vals) if primary_vals else 0.0
+        else:
+            vals = [float(v) for g in groups for _, _, v in g["rows"] if v is not None]
+            max_pct = max(vals) if vals else 0.0
         any_cdp = False
         if self.config.get("show_gemini") and self.data.get("mode") == "cdp":
             any_cdp = True
@@ -4983,13 +5401,29 @@ class GeminiQuotaWidget(QWidget):
             gm = d.get("geminiModels") or {}
             depths_str = "/".join(gm.get("depths") or ["低", "中", "高"])
             chat_list = gm.get("chat") or ["自动", "4 Hydrogen", "4 Neon", "4 Carbon"]
+            task_list = gm.get("task") or []
+            task_depths = gm.get("taskDepths") or []
             locked_list = gm.get("locked") or []
             mgroups = [{
                 "group": f"对话模式（可选思考深度：{depths_str}）",
                 "locked": False,
-                "items": [{"name": m, "depth": "自适应" if m == "自动" else depths_str} for m in chat_list],
+                "items": [{"name": m, "depth": "自适应" if m in ("自动", "Auto") else depths_str} for m in chat_list],
             }]
-            if gm.get("hasTask", True):
+            if task_list:
+                t_depths_str = "/".join(task_depths)
+                t_title = f"任务模式（可选深度：{t_depths_str}）" if t_depths_str else "任务模式"
+                mgroups.append({
+                    "group": t_title,
+                    "locked": False,
+                    "items": [
+                        {
+                            "name": m,
+                            "depth": "自适应" if m in ("自动", "Auto") else (t_depths_str or "可用"),
+                        }
+                        for m in task_list
+                    ],
+                })
+            elif gm.get("hasTask", True):
                 mgroups.append({
                     "group": "任务模式（暂无深度选择）",
                     "locked": False,
@@ -5108,21 +5542,72 @@ class GeminiQuotaWidget(QWidget):
         # AI Studio
         tier = studio.get("tier") or "免费层级"
         top_u = studio.get("topUsage") or []
-        cards = []
+        peak_pct = studio.get("peakPct")
+        peak_metric = studio.get("peakMetric")
+        if not peak_metric and top_u:
+            q0 = str(top_u[0].get("qty") or "").upper()
+            peak_metric = "TPM" if q0.startswith("TPM") else ("RPM" if q0.startswith("RPM") else "RPD")
+        peak_metric = peak_metric or "RPD"
+
+        left_title = "24h 速率峰值" if (top_u and peak_metric in ("TPM", "RPM")) else "今日 API 用量"
         if top_u:
-            for item in top_u[:2]:
-                cards.append({
-                    "title": item.get("name", "模型"),
-                    "pct": f"峰值 {item.get('pct', 0):g}%",
-                    "color": self._pct_color_hex(item.get("pct")),
-                    "qty": item.get("qty", ""),
-                    "reset": item.get("reset", "太平洋时间 00:00 重置"),
-                })
+            top0 = top_u[0]
+            top0_name = top0.get("name") or "模型"
+            top0_qty = top0.get("qty") or ""
+            if not top0_qty:
+                if top0.get("rpdRaw"):
+                    top0_qty = f"RPD {top0['rpdRaw']}"
+                elif top0.get("tpmRaw"):
+                    top0_qty = f"TPM {top0['tpmRaw']}"
+                elif top0.get("rpmRaw"):
+                    top0_qty = f"RPM {top0['rpmRaw']}"
+            left_sub = f"{top0_name} · {top0_qty}" if top0_qty else top0_name
+            left_pct_val = peak_pct if peak_pct is not None else top0.get("pct", 0)
+            left_pct_str = f"{left_pct_val:g}%"
+            left_col = self._pct_color_hex(left_pct_val)
+            left_rst = top0.get("reset") or "太平洋时间 00:00 重置"
         else:
-            cards = [
-                {"title": "过去 24h API 峰值", "pct": "0%", "color": "#e8f1ff", "qty": "无 API Key 调用记录", "reset": "太平洋时间 00:00 重置"},
-                {"title": "模型统计", "pct": f"{studio.get('availCount', 0)} 可用", "color": "#5eead4", "qty": f"{studio.get('lockedCount', 0)} 个当前层级未开放", "reset": "按最新主力自动排序"},
-            ]
+            left_pct_str = f"{peak_pct:g}%" if peak_pct is not None else "0%"
+            left_col = "#e8f1ff"
+            left_sub = "今日暂无 API 调用记录"
+            left_rst = "太平洋时间 00:00 重置"
+
+        cards = [
+            {
+                "title": left_title,
+                "pct": left_pct_str,
+                "color": left_col,
+                "qty": left_sub,
+                "reset": left_rst,
+            },
+            {
+                "title": "模型统计",
+                "pct": f"{studio.get('availCount', 0)} 可用",
+                "color": "#5eead4",
+                "qty": f"{studio.get('lockedCount', 0)} 个当前层级未开放",
+                "reset": "按最新主力自动排序",
+            },
+        ]
+
+        usage_rows = []
+        for item in top_u:
+            parts = []
+            if item.get("rpdRaw"):
+                parts.append(f"RPD {item['rpdRaw']}")
+            if item.get("rpmRaw"):
+                parts.append(f"RPM {item['rpmRaw']}")
+            if item.get("tpmRaw"):
+                parts.append(f"TPM {item['tpmRaw']}")
+            if not parts and item.get("qty"):
+                parts.append(str(item["qty"]))
+            ipct = item.get("pct", 0)
+            usage_rows.append({
+                "name": item.get("name", "模型"),
+                "pct": ipct,
+                "color": self._pct_color_hex(ipct),
+                "detail": " · ".join(parts) if parts else "已调用",
+            })
+
         av = studio.get("availModels") or []
         lk = studio.get("lockedModels") or []
         mgroups = []
@@ -5142,6 +5627,7 @@ class GeminiQuotaWidget(QWidget):
             "head": "✦ AI Studio API 速率限制",
             "sub": tier,
             "cards": cards,
+            "usageDetails": usage_rows,
             "modelGroups": mgroups,
         }
 
@@ -5232,6 +5718,7 @@ class GeminiQuotaWidget(QWidget):
 
         items: list[dict] = []
         vals: list[float] = []
+        primary_vals: list[float] = []
         left_cands: list[tuple[int, str]] = []
 
         if self.config.get("show_gemini", True):
@@ -5245,6 +5732,7 @@ class GeminiQuotaWidget(QWidget):
             })
             if cp is not None:
                 vals.append(float(cp))
+                primary_vals.append(float(cp))
             lm = parse_reset_minutes_left(d.get("currentReset", ""), d.get("currentResetTs"))
             if lm is not None:
                 left_cands.append((lm, "Gemini"))
@@ -5260,6 +5748,7 @@ class GeminiQuotaWidget(QWidget):
             })
             if ag_cp is not None:
                 vals.append(float(ag_cp))
+                primary_vals.append(float(ag_cp))
             lm = parse_reset_minutes_left(agy.get("gemCurReset", ""), agy.get("gemCurResetTs"))
             if lm is not None:
                 left_cands.append((lm, "反重力·Gem"))
@@ -5275,6 +5764,7 @@ class GeminiQuotaWidget(QWidget):
             })
             if cg_cp is not None:
                 vals.append(float(cg_cp))
+                primary_vals.append(float(cg_cp))
             lm = parse_reset_minutes_left(agy.get("cgCurReset", ""), agy.get("cgCurResetTs"))
             if lm is not None:
                 left_cands.append((lm, "反重力·C&G"))
@@ -5282,7 +5772,7 @@ class GeminiQuotaWidget(QWidget):
         if self.config.get("show_studio", False):
             sp = studio.get("peakPct")
             items.append({
-                "tag": "AI Studio · 24h",
+                "tag": "AI Studio · 今日",
                 "color": "#2dd4bf",
                 "val": f"{sp:g}%" if sp is not None else "--",
                 "delta": "",
@@ -5291,7 +5781,15 @@ class GeminiQuotaWidget(QWidget):
             if sp is not None:
                 vals.append(float(sp))
 
-        max_pct = max(vals) if vals else 0.0
+        has_primary_src = bool(
+            self.config.get("show_gemini", True)
+            or self.config.get("show_ag_gemini", True)
+            or self.config.get("show_ag_cg", True)
+        )
+        if has_primary_src:
+            max_pct = max(primary_vals) if primary_vals else 0.0
+        else:
+            max_pct = max(vals) if vals else 0.0
         self._last_activity_ts = time.time()
         if not vals:
             msg = self.dialogue.render("poke_unauth")
@@ -5710,9 +6208,16 @@ class GeminiQuotaWidget(QWidget):
                 self.update()
             return
         if self.busy:
+            if force_model_sync:
+                self._pending_model_sync = True
+                self.status_hint = "当前同步完成后将自动校准模型..."
+                self._refresh_tooltip()
+                self.update()
             return
         self.busy = True
         self.manual_busy = bool(manual)
+        if force_model_sync:
+            self._pending_model_sync = False
         self.status_hint = "正在校准 Gemini 模型列表..." if force_model_sync else "正在同步多源额度..."
         self._refresh_tooltip()
         keep_warm = self.config["keep_warm"]
@@ -5721,6 +6226,8 @@ class GeminiQuotaWidget(QWidget):
         want_studio = self.config.get("show_studio", False)
         models_ts = float(self.data.get("geminiModelsUpdatedAt") or 0)
         force_gemini_cdp = want_gem and (force_model_sync or (time.time() - models_ts >= 86400))
+        force_studio_cdp = want_studio and (manual or force_model_sync)
+        studio_usage_interval_min = int(self.config.get("studio_usage_interval_min", 5))
 
         def worker():
             try:
@@ -5731,6 +6238,8 @@ class GeminiQuotaWidget(QWidget):
                     keep_warm=keep_warm,
                     on_stage=lambda s: self.signals.stage.emit(s),
                     force_gemini_cdp=force_gemini_cdp,
+                    force_studio_cdp=force_studio_cdp,
+                    studio_usage_interval_min=studio_usage_interval_min,
                 )
             except Exception as e:
                 write_log(f"worker 未捕获异常: {e}\n{traceback.format_exc()}")
@@ -5769,7 +6278,13 @@ class GeminiQuotaWidget(QWidget):
                     self.data["geminiModels"] = g["geminiModels"]
                     self.data["geminiModelsUpdatedAt"] = time.time()
                     gm = g["geminiModels"]
-                    write_log(f"Gemini 模型列表已校准: chat={len(gm.get('chat') or [])}, locked={len(gm.get('locked') or [])}")
+                    chat_names = gm.get("chat") or []
+                    task_names = gm.get("task") or []
+                    locked_names = gm.get("locked") or []
+                    write_log(
+                        f"Gemini 模型列表已校准: chat={len(chat_names)} {chat_names}, "
+                        f"task={len(task_names)} {task_names}, locked={len(locked_names)} {locked_names}"
+                    )
 
             a = res.get("agy")
             if isinstance(a, dict) and a.get("ok"):
@@ -5795,6 +6310,9 @@ class GeminiQuotaWidget(QWidget):
             self.settings_win.sync_from_config()
         self._refresh_tooltip()
         self.update()
+        if self._pending_model_sync:
+            self._pending_model_sync = False
+            QTimer.singleShot(150, lambda: self.trigger_refresh(manual=True, force_model_sync=True))
 
     def _on_exit(self):
         self._unregister_global_hotkey()
