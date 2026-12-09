@@ -25,50 +25,77 @@
       "(ฅ´ω`ฅ)",
       "(=^･^=)",
       "(ﾉ>ω<)ﾉ",
-      "✦"
+      "✦",
+      "(^･ｪ･^)",
+      "(●´ω｀●)",
+      "(ฅ•̀ω•́)ฅ"
     ],
     "kaomoji_warn": [
       "( >﹏<。)",
       "(=;ェ;=)",
       "(｡•́︿•̀｡)",
-      "(ﾟДﾟ≡ﾟдﾟ)"
+      "(ﾟДﾟ≡ﾟдﾟ)",
+      "(´；ω；`)",
+      "(・ω・;)",
+      "(ฅ´﹏`ฅ)"
     ],
     "kaomoji_sleepy": [
       "(つω-`*)",
       "(=-ω-=)zzZ",
       "(｡-ω-)ﾉﾞ",
-      "(∪｡∪)｡｡｡zzZ"
+      "(∪｡∪)｡｡｡zzZ",
+      "(˘ω˘)zzZ",
+      "(=￣ω￣=)",
+      "(っ- ‸ - ς)"
     ],
     "period_greeting": {
       "dawn": [
         "早安喵～{period}的微光刚好照进星海，现在 {time} {ref:kaomoji_happy}",
         "呼噜…揉揉猫耳醒来啦！{period}能量清冽又充沛，一起开启新一天吧 {ref:kaomoji_happy}",
-        "{time} 早起的小星星最闪亮啦✦ {period}也要元气满满哦"
+        "{time} 早起的小星星最闪亮啦✦ {period}也要元气满满哦",
+        "喵呜～{period}微风轻拂星轨（{time}），小鱼干已经晒好等你咯 {ref:kaomoji_happy}",
+        "伸个长长的懒腰～{time} 的{period}星海刚苏醒，状态满格喵✦",
+        "{period}第一缕星光落在猫耳上啦，{time} 一起元气开工吧 {ref:kaomoji_happy}"
       ],
       "morning": [
         "{period}好呀！现在 {time}，猫猫大脑已经全速预热完毕 {ref:kaomoji_happy}",
         "阳光洒在星轨上啦～{period}的思路清清爽爽，放心使唤我吧 {ref:kaomoji_happy}",
-        "{time} 算力管饱中✦ {period}准备先搓代码还是写文档喵？"
+        "{time} 算力管饱中✦ {period}准备先搓代码还是写文档喵？",
+        "呼噜～{time} 正是{period}黄金时段，猫猫蹭蹭你的手背加油喵 {ref:kaomoji_happy}",
+        "{period}星云亮堂堂的（{time}）✦ 算力小鱼干整整齐齐待命哦",
+        "竖起耳朵报到！{time} {period}灵感正旺，今天也一起稳稳推进吧 {ref:kaomoji_happy}"
       ],
       "noon": [
         "现在 {time}，到{period}补给时间啦～记得伸个懒腰喝口水喵 {ref:kaomoji_sleepy}",
         "{period}悄悄晒太阳中…算力随时待命，不过也别忘了午饭呀 {ref:kaomoji_happy}",
-        "呼噜…{time} 的猫猫有点想打盹，但主人叫我随时都在 {ref:kaomoji_happy}"
+        "呼噜…{time} 的猫猫有点想打盹，但主人叫我随时都在 {ref:kaomoji_happy}",
+        "{time} {period}日光暖洋洋哒～猫猫窝在桌角陪你小憩一会儿 {ref:kaomoji_sleepy}",
+        "午间算力小仓库安静守候中✦ {time} 记得好好吃饭补充能量喵",
+        "揉揉眼睛～{period}（{time}）也要照顾好胃口，猫猫才放心继续帮忙 {ref:kaomoji_happy}"
       ],
       "afternoon": [
         "{period}茶时间到啦（{time}）～星云流动平稳，继续一起冲刺吧 {ref:kaomoji_happy}",
         "已经 {time} 咯，{period}的咖啡与小鱼干能量已就绪 {ref:kaomoji_happy}",
-        "星轨稳稳运转中✦ {period}也要保持好节奏呀"
+        "星轨稳稳运转中✦ {period}也要保持好节奏呀",
+        "呼噜…{time} {period}的节奏真舒服，猫猫摇着尾巴陪你敲完这一段 {ref:kaomoji_happy}",
+        "{period}微风轻轻吹过星海（{time}）✦ 需要灵感时尽管戳我喵",
+        "已经 {time} 啦！{period}能量充足，蹭蹭你继续优雅前行 {ref:kaomoji_happy}"
       ],
       "evening": [
         "夜幕轻轻落下来啦，{time} 的{period}星海格外温柔 {ref:kaomoji_happy}",
         "{period}好呀～忙了一天辛苦啦，剩下的交给哈基米一起收尾吧 {ref:kaomoji_happy}",
-        "灯火点亮星云（{time}）✦ {period}继续优雅输出喵"
+        "灯火点亮星云（{time}）✦ {period}继续优雅输出喵",
+        "蹭蹭～{time} 的{period}晚风好温柔，猫猫陪你把收尾工作做完 {ref:kaomoji_happy}",
+        "{period}霓虹和星轨一起亮起啦（{time}）✦ 注意眨眨眼放松一下喵",
+        "呼噜…{time} 到{period}啦，小鱼干和耐心都还足够，慢慢来不着急 {ref:kaomoji_happy}"
       ],
       "late_night": [
         "已经 {time} 啦！{period}的星海只有我们在发光，记得早点休息喵 {ref:kaomoji_sleepy}",
         "呼噜…{period}修仙注意护肝呀主人，猫猫陪你守完这一班 {ref:kaomoji_sleepy}",
-        "{time} 静悄悄的{period}✦ 算力还够用，但也别熬太晚哦"
+        "{time} 静悄悄的{period}✦ 算力还够用，但也别熬太晚哦",
+        "{period}月亮都打哈欠啦（{time}），忙完这轮就抱被子睡觉吧喵 {ref:kaomoji_sleepy}",
+        "星海只剩微光在陪你（{time}）✦ 猫猫轻声提醒：早点休息才不累",
+        "呼噜…{time} {period}安静守夜中，猫猫一直在这儿，别熬太晚呀 {ref:kaomoji_sleepy}"
       ]
     }
   },
@@ -77,115 +104,191 @@
       "{period_greeting} {near_label} 离下次重置还有 {countdown} 喵✦",
       "正在梦里数小星星…{near_label} 还有 {countdown} 满血，放心使唤我吧 {ref:kaomoji_happy}",
       "星轨运转正常！{near_label} {countdown} 后又是一条好猫猫 {ref:kaomoji_happy}",
-      "呼噜～现在 {time}，{near_label} 距离满血恢复还有 {countdown} ✦"
+      "呼噜～现在 {time}，{near_label} 距离满血恢复还有 {countdown} ✦",
+      "竖起耳朵报数！{near_label} 约 {countdown} 后重新装满小鱼干喵 {ref:kaomoji_happy}",
+      "蹭蹭～{near_label} 还有 {countdown} 重置，这段时间安心输出就好✦",
+      "猫猫看好了星图：{near_label} 距下次刷新还差 {countdown} 喵 {ref:kaomoji_happy}",
+      "现在 {time}，{near_label} 正稳稳运转，{countdown} 后满血回归 {ref:kaomoji_happy}"
     ],
     "poke_steady": [
       "{period_greeting} 各星域能量充沛待命中 {ref:kaomoji_happy}",
       "喵呜～被戳醒啦！各星域待命中，随时一起出发 {ref:kaomoji_happy}",
       "正在星云里打盹…现在 {time}，{period}也要玩得开心呀 {ref:kaomoji_happy}",
-      "呼噜～算力小鱼干满满当当，随时等待主人投喂指令✦"
+      "呼噜～算力小鱼干满满当当，随时等待主人投喂指令✦",
+      "抖抖猫耳上线啦！全星域安安静静，状态好得很喵 {ref:kaomoji_happy}",
+      "现在 {time}，星轨风平浪静～想做什么尽管吩咐猫猫吧✦",
+      "蹭蹭指尖～各处小鱼干都余量充足，安心继续忙哦 {ref:kaomoji_happy}",
+      "呼噜呼噜～{period}待机中，只要戳我就会立刻回应喵 {ref:kaomoji_happy}"
     ],
     "poke_near_reset": [
       "啊，{near_label} 还有 {countdown} 就重置了，再坚持一下喵✦",
       "胜利就在眼前！{near_label} 仅剩 {countdown} 恢复满血，冲呀 {ref:kaomoji_happy}",
       "再撑 {countdown}，{near_label} 的星海就要重新铺满啦✦",
-      "坚持住喵！{near_label} 倒计时只剩 {countdown} 咯 {ref:kaomoji_happy}"
+      "坚持住喵！{near_label} 倒计时只剩 {countdown} 咯 {ref:kaomoji_happy}",
+      "尾巴尖都在数秒～{near_label} 只要再等 {countdown} 就满血啦✦",
+      "快到站咯！{near_label} 还有 {countdown} 补满小鱼干，加油喵 {ref:kaomoji_happy}",
+      "竖起耳朵等叮咚～{near_label} 距重置仅差 {countdown} 啦✦",
+      "就快恢复啦！{near_label} 倒计时 {countdown}，马上又能放开用喵 {ref:kaomoji_happy}"
     ],
     "poke_unauth": [
       "呼噜…还没连上星海呢，点一下我的四芒星或右键登录试试吧 {ref:kaomoji_happy}",
       "找不到星图坐标啦～右键「偏好设置」登录后就能召唤全部算力咯✦",
       "猫猫的星海罗盘还没绑定账号，去偏好设置点一下登录吧 {ref:kaomoji_sleepy}",
-      "当前处于未登录状态喵，登录后即可实时追踪所有星域额度✦"
+      "当前处于未登录状态喵，登录后即可实时追踪所有星域额度✦",
+      "猫猫还没拿到星海通行证～右键打开偏好设置登录一下吧 {ref:kaomoji_happy}",
+      "星图暂时黑漆漆的✦ 登录后我就能帮你盯紧每条星轨咯",
+      "唔…找不到账号坐标喵，去偏好设置点「登录 / 切换账号」试试吧 {ref:kaomoji_sleepy}",
+      "先登录一下 Google 账号呀，猫猫好把算力小鱼干全数清楚✦"
     ],
     "change_small": [
       "呼噜…{source} 刚刚又偷偷炫了 {delta} 算力小鱼干，当前 {pct} 啦✦",
       "{source} 星云轻轻亮了一下～进度推进到 {pct}（{delta}）喵 {ref:kaomoji_happy}",
       "滴！{source} 消耗了 {delta} 能量，现在来到 {pct} 咯✦",
-      "{source} 算力轻步前进到 {pct}，节奏稳稳的 {ref:kaomoji_happy}"
+      "{source} 算力轻步前进到 {pct}，节奏稳稳的 {ref:kaomoji_happy}",
+      "猫耳动了动～{source} 悄悄用了 {delta}，目前 {pct} 喵✦",
+      "{source} 轻轻推进 {delta} 到达 {pct}，像踩在云朵上一样稳 {ref:kaomoji_happy}",
+      "小爪印 +1～{source} 本轮变动 {delta}，进度来到 {pct} 啦✦",
+      "呼噜…{source} 刚吃掉 {delta} 算力，当前 {pct}，继续保持喵 {ref:kaomoji_happy}"
     ],
     "change_big": [
       "哇！{source} 一口气炫了 {delta} 算力！刚才是在搓大代码还是画大作呀✦（当前 {pct}）",
       "{source} 能量瞬间推进到 {pct}（{delta}）啦！哈基米大脑正在高速发光喵 {ref:kaomoji_happy}",
       "好猛的输出！{source} 单次猛涨 {delta}，已经来到 {pct} 咯✦",
-      "星海掀起小浪花～{source} 刚刚消耗 {delta}，进度到达 {pct} {ref:kaomoji_happy}"
+      "星海掀起小浪花～{source} 刚刚消耗 {delta}，进度到达 {pct} {ref:kaomoji_happy}",
+      "猫猫惊呆！{source} 刷地一下推进 {delta}（当前 {pct}），效率太高啦✦",
+      "呜哇～{source} 刚干完一票大的，单轮增加 {delta} 来到 {pct} 喵 {ref:kaomoji_happy}",
+      "星轨拉出一道长亮线！{source} 刚刚猛涨 {delta}，已至 {pct} ✦",
+      "好强呀主人！{source} 一口气消化 {delta} 算力，现在 {pct} 咯 {ref:kaomoji_happy}"
     ],
     "change_multi": [
       "哈基米在 {time} 同时监测到 {count} 处算力波动，正在高速发光喵✦",
       "{period}活力满满！{count} 处星域同时传来动态，猫猫逐一记好啦 {ref:kaomoji_happy}",
       "哇～{count} 条星轨同时闪烁推进，今天产出超高效 {ref:kaomoji_happy}",
-      "星海交响曲响起✦ {count} 处算力同步刷新进度喵"
+      "星海交响曲响起✦ {count} 处算力同步刷新进度喵",
+      "左右猫耳一起忙起来啦！{count} 处星域同步推进中 {ref:kaomoji_happy}",
+      "{time} {count} 线齐飞✦ 小爪子记不过来也要给你鼓掌喵",
+      "真热闹呀～{count} 处算力同时向前走了一步，节奏感拉满 {ref:kaomoji_happy}",
+      "{period}高能协奏！{count} 处星域都有新进度，猫猫守得好好的✦"
     ],
     "multi_warn": [
       "喵呜！{count} 处算力正在发烫预警，猫猫尾巴加速摇晃中～{ref:kaomoji_warn}",
       "请注意节奏呀～同时有 {count} 处星域亮起琥珀预警灯 {ref:kaomoji_warn}",
       "{time} 多线高负载提示：{count} 处额度接近警戒线咯！",
-      "呼噜…{count} 处算力正在高热运转，猫猫提醒省着点用喵 {ref:kaomoji_warn}"
+      "呼噜…{count} 处算力正在高热运转，猫猫提醒省着点用喵 {ref:kaomoji_warn}",
+      "竖起耳朵警觉！{count} 处星域同时偏高，稍微放慢脚步哦 {ref:kaomoji_warn}",
+      "小鱼干同时在 {count} 处见浅啦✦ 记得留意切换或错峰使用喵",
+      "{period}多点偏热预警：{count} 处用量亮黄灯咯，先稳一稳吧 {ref:kaomoji_warn}",
+      "喵…{count} 处星轨都快过半程高线了，猫猫提醒合理分配额度 {ref:kaomoji_warn}"
     ],
     "multi_danger": [
       "救命喵！同时监测到 {count} 处算力告急，哈基米快要进省电梦乡了…{ref:kaomoji_warn}",
       "红色警报拉响！{count} 处星域已逼近上限，请切换备用模型或稍作休息 {ref:kaomoji_warn}",
       "呜哇！{count} 处算力同时见底警告，猫猫小鱼干快被啃光啦 {ref:kaomoji_warn}",
-      "{time} 高危告急：{count} 处额度超过 90% 啦！"
+      "{time} 高危告急：{count} 处额度超过 90% 啦！",
+      "耳朵贴平警报！{count} 处星域快见底了，快先切换备用源喵 {ref:kaomoji_warn}",
+      "呜…{count} 处小鱼干都只剩最后一口啦，休息等重置吧 {ref:kaomoji_warn}",
+      "多源高危红灯：{count} 处额度逼近 100%，猫猫建议立刻换道✦",
+      "急急急喵！{count} 处星海同时告急，再不收手就要睡着咯 {ref:kaomoji_warn}"
     ],
     "multi_celebrate": [
       "好耶✦ {count} 处星海同时传来喜报，能量满满继续起飞喵 {ref:kaomoji_happy}",
       "双喜临门～{count} 处算力同时满血复活，今天状态拉满 {ref:kaomoji_happy}",
       "叮咚✦ {count} 处星域齐刷刷清零回血，开心转圈圈喵！",
-      "{period}好运降临！{count} 处额度同步重置完成 {ref:kaomoji_happy}"
+      "{period}好运降临！{count} 处额度同步重置完成 {ref:kaomoji_happy}",
+      "撒花喵！{count} 处小鱼干一起补满，又可以放开折腾啦 {ref:kaomoji_happy}",
+      "叮叮咚咚✦ {count} 条星轨同时焕然一新，状态满格起飞",
+      "蹭蹭～{count} 处星域齐齐回血成功，{period}也要顺顺利利喵 {ref:kaomoji_happy}",
+      "好消息成串来啦！{count} 处额度全部归零待命，随时出发✦"
     ],
     "streak": [
       "哇啊！连续 {streak} 次刷新都有高能产出（{source} {pct} {delta}），生产力爆棚喵 {ref:kaomoji_happy}",
       "达成 {streak} 连击专注状态！{source} 已推进到 {pct}，记得偶尔喝口水哦✦",
       "连击 x{streak} ✦ {source}（{pct}）火力全开中，哈基米给你打 Call {ref:kaomoji_happy}",
-      "太能干啦！连续 {streak} 轮保持高效输出，{source} 进度 {pct} 喵 {ref:kaomoji_happy}"
+      "太能干啦！连续 {streak} 轮保持高效输出，{source} 进度 {pct} 喵 {ref:kaomoji_happy}",
+      "稳扎稳打 {streak} 连击！{source} 刚又推进 {delta}（{pct}），状态真棒 {ref:kaomoji_happy}",
+      "专注 x{streak} ✦ {source}（{pct}）一路向前，猫猫摇尾巴给你加油喵",
+      "连续 {streak} 轮都没停下过呀！{source} 已到 {pct}，注意护眼哦 {ref:kaomoji_happy}",
+      "好丝滑的 {streak} 连击！{source} 刚刚 {delta}，今天手感火热✦"
     ],
     "warn_75": [
       "啊！{source} 已经到 {pct} 了！猫猫尾巴开始摇晃预警咯～{ref:kaomoji_warn}",
       "{source} 突破 75% 警戒线（当前 {pct}），要稍微悠着点使唤我呀 {ref:kaomoji_warn}",
       "琥珀星灯亮起：{source} 已用 {pct}，注意分配剩余小鱼干喵✦",
-      "呼噜…{source} 用量来到 {pct} 啦，猫猫竖起耳朵提醒一下 {ref:kaomoji_warn}"
+      "呼噜…{source} 用量来到 {pct} 啦，猫猫竖起耳朵提醒一下 {ref:kaomoji_warn}",
+      "{source} 已经吃掉 {pct} 咯，剩下的四分之一留给要紧事吧 {ref:kaomoji_warn}",
+      "尾巴轻轻拍桌面～{source} 来到 {pct}，记得留意节奏喵✦",
+      "琥珀提示：{source} 已消耗 {pct}，必要时可以先换轻模型哦 {ref:kaomoji_warn}",
+      "喵呜…{source} 小鱼干剩下不到四分之一啦（已用 {pct}），省着点啃 {ref:kaomoji_warn}"
     ],
     "warn_90": [
       "救命喵！{source} 已经到 {pct} 了！哈基米快要进省电梦乡了…{ref:kaomoji_warn}",
       "高危红灯！{source} 飙升至 {pct}，小鱼干只剩最后一点点啦 {ref:kaomoji_warn}",
       "呜哇！{source} 已经消耗 {pct}，随时可能触顶休息哦 {ref:kaomoji_warn}",
-      "{source} 告急（{pct}）！建议切换备用星域缓一缓喵 {ref:kaomoji_warn}"
+      "{source} 告急（{pct}）！建议切换备用星域缓一缓喵 {ref:kaomoji_warn}",
+      "猫耳垂下来啦…{source} 已经 {pct}，马上就要见底了喵 {ref:kaomoji_warn}",
+      "高危提醒✦ {source} 用量高达 {pct}，先切到别的模型续一续吧",
+      "呜呜，{source} 只剩最后一口气啦（{pct}），猫猫先准备打盹咯 {ref:kaomoji_warn}",
+      "紧急制动喵！{source} 已达 {pct}，再炫就要触发限流啦 {ref:kaomoji_warn}"
     ],
     "countdown": [
       "啊，{source} 还有 {countdown} 就重置了，再坚持一下喵✦（当前 {pct}）",
       "{source} 倒计时 {countdown} 满血复活！当前 {pct}，马上就能回满咯 {ref:kaomoji_happy}",
       "再撑 {countdown}，{source} 的算力小鱼干就要重新补满啦✦",
-      "冲刺倒计时：{source} 距离重置仅剩 {countdown}（已用 {pct}）{ref:kaomoji_happy}"
+      "冲刺倒计时：{source} 距离重置仅剩 {countdown}（已用 {pct}）{ref:kaomoji_happy}",
+      "竖起耳朵倒数！{source} 只要再过 {countdown} 就清零恢复咯喵 {ref:kaomoji_happy}",
+      "{source}（{pct}）还有 {countdown} 满血，去倒杯水回来就差不多啦✦",
+      "马上熬出头喵！{source} 离重置只剩 {countdown} 了 {ref:kaomoji_happy}",
+      "叮咚预告：{source} 约 {countdown} 后重新装满，当前已用 {pct} ✦"
     ],
     "reset_5h": [
       "叮咚✦ {source} 睡醒伸个懒腰～5 小时额度满血复活，继续起飞喵 {ref:kaomoji_happy}",
       "{source} 5h 星海重新铺满啦！能量槽 100% 回归，随时出发✦",
       "满血复活喵！{source} 5 小时限额已清零，小鱼干管够 {ref:kaomoji_happy}",
-      "咻——{source} 5h 算力刷新完成，又是一条神采奕奕的猫猫✦"
+      "咻——{source} 5h 算力刷新完成，又是一条神采奕奕的猫猫✦",
+      "好耶～{source} 5h 槽位空空如也待投喂啦，继续放心使用喵 {ref:kaomoji_happy}",
+      "伸个懒腰✦ {source} 5 小时周期重置完毕，精力充沛上线",
+      "{source} 5h 小鱼干刚补满！猫猫摇着尾巴等你下一条指令 {ref:kaomoji_happy}",
+      "叮！{source} 5 小时额度已归零，现在又是满满安全感啦✦"
     ],
     "reset_wk": [
       "{source} 本周星海重新铺满啦✦ 额度大清零，这周也要一起玩得开心喵 {ref:kaomoji_happy}",
       "周度大满血！{source} 本周限额归零重启，新的一周冲鸭 {ref:kaomoji_happy}",
       "叮咚✦ {source} 迎来每周大重置，星图全亮待命喵！",
-      "好耶！{source} 本周算力仓库重新装满啦，一起探索新宇宙吧 {ref:kaomoji_happy}"
+      "好耶！{source} 本周算力仓库重新装满啦，一起探索新宇宙吧 {ref:kaomoji_happy}",
+      "蹭蹭～{source} 新一周的算力小鱼干整箱到货，够用好久喵 {ref:kaomoji_happy}",
+      "周度刷新完成✦ {source} 本周进度条重回起点，从容开局吧",
+      "喵呜！{source} 每周上限已重置完毕，今天起手气肯定超顺 {ref:kaomoji_happy}",
+      "叮咚叮咚～{source} 本周能量库 100% 就位，继续并肩作战✦"
     ],
     "idle_companion": [
       "{period_greeting} 已经安静陪伴 {idle_min} 分钟啦，随时叫我喵✦",
       "呼噜…{time} 轻轻探出猫耳看看你，有需要随时使唤我呀 {ref:kaomoji_happy}",
       "{period_greeting} 算力小鱼干我都帮你看得好好的，放心忙吧✦",
-      "静静在桌角陪你度过{period}时光（{time}），记得活动一下肩膀哦 {ref:kaomoji_sleepy}"
+      "静静在桌角陪你度过{period}时光（{time}），记得活动一下肩膀哦 {ref:kaomoji_sleepy}",
+      "已经默默蹲在屏幕边 {idle_min} 分钟啦～需要查额度随时戳我喵 {ref:kaomoji_happy}",
+      "{time} 轻轻晃了晃尾巴✦ 猫猫还在守着星海，别太累着自己",
+      "呼噜…{period}安静摸鱼伴读中（已陪 {idle_min} 分钟），记得眨眨眼哦 {ref:kaomoji_sleepy}",
+      "悄悄蹭一下手边～{time} 星轨一切平稳，忙完记得喝口温水喵 {ref:kaomoji_happy}"
     ],
     "lock_on": [
       "已锁定穿透啦✦ 按 Ctrl+Alt+L 或双击托盘四芒星随时唤醒我喵",
       "进入隐身守护模式～鼠标会直接穿透我，需要时按 Ctrl+Alt+L 即可 {ref:kaomoji_happy}",
       "防误触锁定开启✦ 我会乖乖贴在桌面上不动哦 {ref:kaomoji_happy}",
-      "锁定完成！按 Ctrl+Alt+L 随时解除穿透喵✦"
+      "锁定完成！按 Ctrl+Alt+L 随时解除穿透喵✦",
+      "猫猫趴好不动啦～穿透已启用，按 Ctrl+Alt+L 可随时切回 {ref:kaomoji_happy}",
+      "已开启鼠标穿透✦ 不用担心误点，双击托盘四芒星也能解锁喵",
+      "乖乖缩成桌面挂件状态啦～需要交互时按 Ctrl+Alt+L 叫我 {ref:kaomoji_happy}",
+      "穿透守护已就位✦ 不会挡住鼠标操作，随时 Ctrl+Alt+L 唤醒"
     ],
     "lock_off": [
       "解除锁定啦～现在可以自由拖动我咯 {ref:kaomoji_happy}",
       "穿透已解除✦ 拖我去桌面任何喜欢的角落吧 {ref:kaomoji_happy}",
       "哈基米恢复可交互状态啦！悬停可以查看详情哦✦",
-      "解锁成功～随时可以拖动或右键调整设置喵 {ref:kaomoji_happy}"
+      "解锁成功～随时可以拖动或右键调整设置喵 {ref:kaomoji_happy}",
+      "喵呜～解除穿透啦！悬停卡片能看模型明细，滚轮还能调透明度✦",
+      "猫猫又可以摸摸啦！左键拖动换位置，单击星核就能刷新 {ref:kaomoji_happy}",
+      "已恢复正常交互✦ 需要重新防误触时再按 Ctrl+Alt+L 就好喵",
+      "解锁完成～欢迎回来，随时待命陪你一起看星海 {ref:kaomoji_happy}"
     ]
   }
 }

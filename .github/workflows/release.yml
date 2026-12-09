@@ -168,7 +168,7 @@ jobs:
           $fmt = '- %s (`%h`)'
           if ($hasPrev) {
             $logLines = @(git log "$prevTag..$tag" --no-merges --pretty=format:$fmt)
-            $compareLine = "- 🔗 详细改动记录：https://github.com/${{ github.repository }}/compare/$prevTag...$tag"
+            $compareLine = "- 完整改动对比：https://github.com/${{ github.repository }}/compare/$prevTag...$tag"
           } else {
             $logLines = @(git log "$tag" -n 15 --no-merges --pretty=format:$fmt)
             $compareLine = ""
@@ -177,23 +177,23 @@ jobs:
           $filteredLines = @($rawLines | Where-Object { $_ -notmatch '^-\s*(ci|chore|style|refactor)(\([^)]*\))?:' })
           $logLines = if ($filteredLines.Count -gt 0) { $filteredLines } else { $rawLines }
           if ($logLines.Count -eq 0) {
-            $logLines = @('- 🐾 基于提交 `' + $shortSha + '` 重新打包发布～')
+            $logLines = @('- 基于提交 `' + $shortSha + '` 重新打包发布。')
           }
           if ($compareLine) {
             $logLines += $compareLine
           }
 
           $notesLines = @(
-            "## ✦ Google AI 多源额度监控挂件 $tag 🐱✨"
+            "## Google AI 多源额度监控挂件 $tag（Windows 绿色便携版）"
             ""
-            "### 🎉 这次有什么新变化"
+            "### 本次更新"
           ) + $logLines + @(
             ""
-            "### 🎁 怎么下载和使用（Windows 绿色便携版）"
-            ('- **免装环境，解压就能用**：下载下方 `{0}` 解压，双击里面的 **`GeminiQuota.exe`**，小星核就乖乖浮在桌面啦～' -f $zip)
-            '- **老版本无痛升级**：直接把新版解压覆盖进原来的文件夹，你的 `config.json`、语录库 `bubbles.json` 和登录状态都会完好保留，不用重新登录！'
-            '- **遇到蓝色安全弹窗别慌**：Windows 首次运行开源小工具可能会弹 SmartScreen 提示，点一下 **「更多信息」→「仍要运行」** 就好。'
-            '- **干干净净不碰 C 盘**：所有配置、登录缓存和日志都乖乖呆在 `GeminiQuota.exe` 同级目录里，删除文件夹即彻底卸载。'
+            "### 下载与使用"
+            ('- **解压即用**：下载下方的 `{0}` 并解压，双击里面的 **`GeminiQuota.exe`** 即可启动，无需提前安装 Python。' -f $zip)
+            '- **覆盖升级保留配置**：从旧版升级时，直接把新版解压覆盖到原目录即可；原有的 `config.json`、语录库 `bubbles.json` 与登录状态都会保留，不需要重新登录。'
+            '- **SmartScreen 拦截提示**：首次运行未签名软件时，Windows 可能会弹出安全提示，点击 **「更多信息」→「仍要运行」** 即可。'
+            '- **不写 C 盘**：所有配置、缓存与运行日志都保存在 `GeminiQuota.exe` 同级目录中，删除该文件夹即可彻底清理。'
           )
           $notes = $notesLines -join "`n"
           Set-Content -Path "release_notes.md" -Value $notes -Encoding utf8

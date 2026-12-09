@@ -28,6 +28,7 @@ from PySide6.QtCore import (
     QPoint,
     QPointF,
     QRectF,
+    QSize,
     Qt,
     QTimer,
     Signal,
@@ -104,6 +105,7 @@ DEFAULT_CONFIG: dict = {
     "refresh_seconds": 300,
     "studio_usage_interval_min": 5,
     "alpha_pct": 92,
+    "theme": "charcoal",
     "keep_warm": True,
     "locked": False,
     "always_on_top": True,
@@ -118,6 +120,208 @@ DEFAULT_CONFIG: dict = {
     "bubble_on_reset": True,
     "bubble_on_idle": True,
 }
+
+THEME_OPTIONS = [
+    ("深炭", "charcoal"),
+    ("浅白", "light"),
+    ("深蓝", "navy"),
+]
+
+UI_THEMES: dict[str, dict] = {
+    "charcoal": {
+        "bg_start": "#111318",
+        "bg_end": "#151820",
+        "bg_alpha": 252,
+        "subcard": "#1a1e27",
+        "subcard_hover": "#222733",
+        "subcard_border": (255, 255, 255, 24),
+        "subcard_hover_border": (255, 255, 255, 48),
+        "border": (255, 255, 255, 40),
+        "border_hover": (255, 255, 255, 62),
+        "divider": (255, 255, 255, 22),
+        "text_primary": "#f1f3f7",
+        "text_secondary": "#8e95a4",
+        "text_muted": "#697080",
+        "track_bg": (255, 255, 255, 18),
+        "track_border": (255, 255, 255, 24),
+        "orbit_base": (255, 255, 255, 38),
+        "orbit_accent": "#4285f4",
+        "warn": "#f59e0b",
+        "danger": "#f87171",
+        "ok": "#34d399",
+        "cdp": "#fbbf24",
+        "sources": {
+            "gemini": "#60a5fa",
+            "ag_gem": "#a78bfa",
+            "ag_cg": "#f07fb2",
+            "studio": "#34d399",
+        },
+        "bubble_bg_start": (22, 23, 36, 248),
+        "bubble_bg_end": (27, 24, 40, 248),
+        "bubble_border": (167, 139, 250, 86),
+        "bubble_warn": (245, 158, 11, 130),
+        "bubble_danger": (248, 113, 113, 145),
+        "bubble_celebrate": (52, 211, 153, 125),
+        "bubble_dot_fill": (24, 24, 38, 242),
+        "bubble_delta": "#93c5fd",
+        "menu_hover": "rgba(255, 255, 255, 0.10)",
+        "settings_card_bg": "rgba(26, 30, 39, 0.96)",
+        "settings_card_bd": "rgba(255, 255, 255, 0.10)",
+        "pill_bg": "rgba(255, 255, 255, 0.05)",
+        "pill_bd": "rgba(255, 255, 255, 0.14)",
+        "pill_hover_bd": "rgba(255, 255, 255, 0.30)",
+        "pill_active_bg": "#f1f3f7",
+        "pill_active_fg": "#111318",
+        "btn_bg": "rgba(255, 255, 255, 0.07)",
+        "btn_bd": "rgba(255, 255, 255, 0.15)",
+        "btn_hover_bg": "rgba(255, 255, 255, 0.13)",
+        "check_default": "#e6e7ea",
+        "check_tick": "#111318",
+        "check_off_bg": (255, 255, 255, 10),
+        "check_off_bd": (255, 255, 255, 86),
+        "kbd_bg": "rgba(255, 255, 255, 0.07)",
+        "kbd_bd": "rgba(255, 255, 255, 0.18)",
+        "kbd_bd_b": "rgba(255, 255, 255, 0.24)",
+        "slider_track": "rgba(255, 255, 255, 0.14)",
+        "slider_fill": "#3186ff",
+        "slider_handle": "#f1f3f7",
+        "slider_handle_bd": "rgba(17, 19, 24, 0.55)",
+        "tooltip_pill_bg": (255, 255, 255, 11),
+        "tooltip_pill_bd": (255, 255, 255, 24),
+        "tooltip_lock_bg": (255, 255, 255, 5),
+        "tooltip_lock_bd": (255, 255, 255, 14),
+    },
+    "light": {
+        "bg_start": "#f8f9fb",
+        "bg_end": "#f1f4f8",
+        "bg_alpha": 252,
+        "subcard": "#ffffff",
+        "subcard_hover": "#f8fafc",
+        "subcard_border": (15, 23, 42, 24),
+        "subcard_hover_border": (15, 23, 42, 48),
+        "border": (15, 23, 42, 36),
+        "border_hover": (15, 23, 42, 60),
+        "divider": (15, 23, 42, 24),
+        "text_primary": "#181c24",
+        "text_secondary": "#5c6575",
+        "text_muted": "#7b8494",
+        "track_bg": (15, 23, 42, 16),
+        "track_border": (15, 23, 42, 22),
+        "orbit_base": (15, 23, 42, 34),
+        "orbit_accent": "#2563eb",
+        "warn": "#d97706",
+        "danger": "#dc2626",
+        "ok": "#059669",
+        "cdp": "#d97706",
+        "sources": {
+            "gemini": "#2563eb",
+            "ag_gem": "#7c3aed",
+            "ag_cg": "#db2777",
+            "studio": "#059669",
+        },
+        "bubble_bg_start": (251, 249, 255, 252),
+        "bubble_bg_end": (244, 241, 252, 252),
+        "bubble_border": (124, 58, 237, 76),
+        "bubble_warn": (217, 119, 6, 130),
+        "bubble_danger": (220, 38, 38, 140),
+        "bubble_celebrate": (5, 150, 105, 120),
+        "bubble_dot_fill": (250, 248, 255, 248),
+        "bubble_delta": "#2563eb",
+        "menu_hover": "rgba(15, 23, 42, 0.07)",
+        "settings_card_bg": "rgba(255, 255, 255, 0.96)",
+        "settings_card_bd": "rgba(15, 23, 42, 0.10)",
+        "pill_bg": "rgba(15, 23, 42, 0.04)",
+        "pill_bd": "rgba(15, 23, 42, 0.14)",
+        "pill_hover_bd": "rgba(15, 23, 42, 0.30)",
+        "pill_active_bg": "#181c24",
+        "pill_active_fg": "#ffffff",
+        "btn_bg": "rgba(15, 23, 42, 0.05)",
+        "btn_bd": "rgba(15, 23, 42, 0.14)",
+        "btn_hover_bg": "rgba(15, 23, 42, 0.10)",
+        "check_default": "#181c24",
+        "check_tick": "#ffffff",
+        "check_off_bg": (15, 23, 42, 8),
+        "check_off_bd": (15, 23, 42, 72),
+        "kbd_bg": "rgba(15, 23, 42, 0.05)",
+        "kbd_bd": "rgba(15, 23, 42, 0.16)",
+        "kbd_bd_b": "rgba(15, 23, 42, 0.24)",
+        "slider_track": "rgba(15, 23, 42, 0.14)",
+        "slider_fill": "#2563eb",
+        "slider_handle": "#ffffff",
+        "slider_handle_bd": "rgba(15, 23, 42, 0.35)",
+        "tooltip_pill_bg": (15, 23, 42, 10),
+        "tooltip_pill_bd": (15, 23, 42, 24),
+        "tooltip_lock_bg": (15, 23, 42, 5),
+        "tooltip_lock_bd": (15, 23, 42, 14),
+    },
+    "navy": {
+        "bg_start": "#0d1322",
+        "bg_end": "#11192d",
+        "bg_alpha": 252,
+        "subcard": "#151f36",
+        "subcard_hover": "#1c2946",
+        "subcard_border": (147, 197, 253, 30),
+        "subcard_hover_border": (147, 197, 253, 58),
+        "border": (147, 197, 253, 50),
+        "border_hover": (147, 197, 253, 76),
+        "divider": (147, 197, 253, 30),
+        "text_primary": "#eef4ff",
+        "text_secondary": "#8ea3c9",
+        "text_muted": "#6b80a8",
+        "track_bg": (147, 197, 253, 20),
+        "track_border": (147, 197, 253, 28),
+        "orbit_base": (147, 197, 253, 42),
+        "orbit_accent": "#4285f4",
+        "warn": "#f59e0b",
+        "danger": "#f87171",
+        "ok": "#34d399",
+        "cdp": "#fbbf24",
+        "sources": {
+            "gemini": "#60a5fa",
+            "ag_gem": "#a78bfa",
+            "ag_cg": "#f07fb2",
+            "studio": "#34d399",
+        },
+        "bubble_bg_start": (16, 22, 42, 248),
+        "bubble_bg_end": (22, 24, 48, 248),
+        "bubble_border": (167, 139, 250, 92),
+        "bubble_warn": (245, 158, 11, 135),
+        "bubble_danger": (248, 113, 113, 145),
+        "bubble_celebrate": (52, 211, 153, 125),
+        "bubble_dot_fill": (18, 24, 44, 242),
+        "bubble_delta": "#93c5fd",
+        "menu_hover": "rgba(147, 197, 253, 0.12)",
+        "settings_card_bg": "rgba(21, 31, 54, 0.96)",
+        "settings_card_bd": "rgba(147, 197, 253, 0.15)",
+        "pill_bg": "rgba(147, 197, 253, 0.06)",
+        "pill_bd": "rgba(147, 197, 253, 0.18)",
+        "pill_hover_bd": "rgba(147, 197, 253, 0.36)",
+        "pill_active_bg": "#eef4ff",
+        "pill_active_fg": "#0d1322",
+        "btn_bg": "rgba(147, 197, 253, 0.08)",
+        "btn_bd": "rgba(147, 197, 253, 0.20)",
+        "btn_hover_bg": "rgba(147, 197, 253, 0.15)",
+        "check_default": "#eef4ff",
+        "check_tick": "#0d1322",
+        "check_off_bg": (147, 197, 253, 12),
+        "check_off_bd": (147, 197, 253, 86),
+        "kbd_bg": "rgba(147, 197, 253, 0.08)",
+        "kbd_bd": "rgba(147, 197, 253, 0.22)",
+        "kbd_bd_b": "rgba(147, 197, 253, 0.30)",
+        "slider_track": "rgba(147, 197, 253, 0.18)",
+        "slider_fill": "#4285f4",
+        "slider_handle": "#eef4ff",
+        "slider_handle_bd": "rgba(13, 19, 34, 0.55)",
+        "tooltip_pill_bg": (147, 197, 253, 12),
+        "tooltip_pill_bd": (147, 197, 253, 28),
+        "tooltip_lock_bg": (147, 197, 253, 5),
+        "tooltip_lock_bd": (147, 197, 253, 16),
+    },
+}
+
+
+def get_theme(key: str | None = None) -> dict:
+    return UI_THEMES.get(key or "charcoal", UI_THEMES["charcoal"])
 
 # Win32 常量（原生穿透、置顶控制与全局热键 Ctrl+Alt+L）
 GWL_EXSTYLE = -20
@@ -2626,12 +2830,16 @@ class ExtremeQuotaEngine:
                     verify = extract_with_fingerprint(body, fp)
                     if verify and abs(verify["currentPct"] - dom_res["currentPct"]) <= 0.6 and abs(verify["weeklyPct"] - dom_res["weeklyPct"]) <= 0.6:
                         if best_match is None or score < best_match[0]:
-                            best_match = (score, rid, fp)
+                            best_match = (score, rid, fp, verify)
             except Exception:
                 continue
 
         if best_match:
-            score, rid, fp = best_match
+            score, rid, fp, verify = best_match
+            if verify.get("currentPct") is not None:
+                dom_res["currentPct"] = verify["currentPct"]
+            if verify.get("weeklyPct") is not None:
+                dom_res["weeklyPct"] = verify["weeklyPct"]
             sess = dict(req_map[rid])
             try:
                 parsed_u = urllib.parse.urlparse(sess["url"])
@@ -2662,7 +2870,7 @@ class ExtremeQuotaEngine:
                 return {"ok": False, "error": "已中止刷新"}
             if not force_cdp and self.api_session:
                 if on_stage:
-                    on_stage("⚡ 正在直连刷新...")
+                    on_stage("正在直连刷新...")
                 direct = self._try_direct_api()
                 if direct:
                     if self.is_alive():
@@ -2800,59 +3008,279 @@ class ExtremeQuotaEngine:
 
 
 # ================= 公共绘图工具 =================
-def make_star_path(cx: float, cy: float, r: float, inner_ratio: float = 0.25) -> QPainterPath:
-    ir = r * inner_ratio
+def make_gemini_star_path(cx: float, cy: float, r: float) -> QPainterPath:
+    s = r / 46.0
+
+    def pt(x: float, y: float) -> QPointF:
+        return QPointF(cx + (x - 50.0) * s, cy + (y - 50.0) * s)
+
     path = QPainterPath()
-    pts = [
-        (cx, cy - r), (cx + ir, cy - ir),
-        (cx + r, cy), (cx + ir, cy + ir),
-        (cx, cy + r), (cx - ir, cy + ir),
-        (cx - r, cy), (cx - ir, cy - ir),
-    ]
-    path.moveTo(*pts[0])
-    for x, y in pts[1:]:
-        path.lineTo(x, y)
+    path.moveTo(pt(47.8, 6.5))
+    path.quadTo(pt(50.0, 2.5), pt(52.2, 6.5))
+    path.cubicTo(pt(60.5, 31.5), pt(68.5, 39.5), pt(93.5, 47.8))
+    path.quadTo(pt(97.5, 50.0), pt(93.5, 52.2))
+    path.cubicTo(pt(68.5, 60.5), pt(60.5, 68.5), pt(52.2, 93.5))
+    path.quadTo(pt(50.0, 97.5), pt(47.8, 93.5))
+    path.cubicTo(pt(39.5, 68.5), pt(31.5, 60.5), pt(6.5, 52.2))
+    path.quadTo(pt(2.5, 50.0), pt(6.5, 47.8))
+    path.cubicTo(pt(31.5, 39.5), pt(39.5, 31.5), pt(47.8, 6.5))
     path.closeSubpath()
     return path
 
 
-# ================= 1. 同源深空流光右键菜单 =================
+def make_star_path(cx: float, cy: float, r: float, inner_ratio: float = 0.25) -> QPainterPath:
+    return make_gemini_star_path(cx, cy, r)
+
+
+def _make_mono_font(pt: float, bold: bool = False) -> QFont:
+    font = QFont("Cascadia Mono")
+    font.setFamilies(["Cascadia Mono", "Consolas", "Microsoft YaHei UI"])
+    font.setPointSizeF(pt)
+    font.setBold(bold)
+    return font
+
+
+def _draw_gemini_star(p: QPainter, cx: float, cy: float, r: float, inner_ratio: float = 0.25):
+    star_path = make_gemini_star_path(cx, cy, r)
+    p.save()
+    p.setRenderHint(QPainter.Antialiasing, True)
+    p.setPen(Qt.NoPen)
+    p.setClipPath(star_path)
+
+    lg = QLinearGradient(cx, cy - r, cx, cy + r)
+    lg.setColorAt(0.00, QColor("#FF3B35"))
+    lg.setColorAt(0.24, QColor("#FF3B35"))
+    lg.setColorAt(0.39, QColor("#FF7E22"))
+    lg.setColorAt(0.53, QColor("#FFC800"))
+    lg.setColorAt(0.75, QColor("#5ED43B"))
+    lg.setColorAt(1.00, QColor("#0EC95F"))
+    p.fillRect(QRectF(cx - r, cy - r, r * 2.0, r * 2.0), QBrush(lg))
+
+    rg = QRadialGradient(cx + r * 0.60, cy + r * 0.08, r * 1.06)
+    rg.setColorAt(0.00, QColor(47, 139, 255, 255))
+    rg.setColorAt(0.45, QColor(47, 139, 255, 255))
+    rg.setColorAt(0.72, QColor(47, 139, 255, 160))
+    rg.setColorAt(0.92, QColor(47, 139, 255, 24))
+    rg.setColorAt(1.00, QColor(47, 139, 255, 0))
+    p.fillRect(QRectF(cx - r, cy - r, r * 2.0, r * 2.0), QBrush(rg))
+    p.restore()
+
+
+def _draw_lock_icon(p: QPainter, x: float, y: float, size: float = 12.0, color: QColor | None = None):
+    col = color or QColor("#7c8391")
+    p.save()
+    p.setRenderHint(QPainter.Antialiasing, True)
+    pen = QPen(col, 1.25, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
+    p.setPen(pen)
+    p.setBrush(Qt.NoBrush)
+    # 锁梁（上半圆弧 + 短竖腿）
+    arch_w = size * 0.44
+    arch_x = x + (size - arch_w) / 2.0
+    arch_top = y + size * 0.10
+    arch_h = size * 0.36
+    p.drawArc(QRectF(arch_x, arch_top, arch_w, arch_h), 0, 180 * 16)
+    body_top = y + size * 0.44
+    p.drawLine(QPointF(arch_x, arch_top + arch_h / 2.0), QPointF(arch_x, body_top))
+    p.drawLine(QPointF(arch_x + arch_w, arch_top + arch_h / 2.0), QPointF(arch_x + arch_w, body_top))
+    # 锁体（圆角矩形）
+    body_w = size * 0.72
+    body_h = size * 0.46
+    body_x = x + (size - body_w) / 2.0
+    p.drawRoundedRect(QRectF(body_x, body_top, body_w, body_h), 2.0, 2.0)
+    p.restore()
+
+
+class CleanCheckBox(QCheckBox):
+    def __init__(self, text: str = "", accent_color: str | QColor | None = None, parent=None):
+        super().__init__(text, parent)
+        self._custom_accent = accent_color
+        self._theme_key = "charcoal"
+        self._accent = QColor(accent_color) if accent_color else QColor(get_theme()["check_default"])
+        if not self._accent.isValid():
+            self._accent = QColor(get_theme()["check_default"])
+        self._hovered = False
+        self.setCursor(Qt.PointingHandCursor)
+
+    def set_theme(self, theme_key: str, accent_color: str | QColor | None = None):
+        self._theme_key = theme_key if theme_key in UI_THEMES else "charcoal"
+        if accent_color is not None:
+            self._custom_accent = accent_color
+        t = get_theme(self._theme_key)
+        self._accent = QColor(self._custom_accent) if self._custom_accent else QColor(t["check_default"])
+        self.update()
+
+    def sizeHint(self):
+        fm = QFontMetricsF(self.font())
+        w = int(math.ceil(15.0 + 8.0 + fm.horizontalAdvance(self.text()) + 6.0))
+        h = int(math.ceil(max(20.0, fm.height() + 4.0)))
+        return QSize(w, h)
+
+    def minimumSizeHint(self):
+        return self.sizeHint()
+
+    def enterEvent(self, event):
+        self._hovered = True
+        self.update()
+        super().enterEvent(event)
+
+    def leaveEvent(self, event):
+        self._hovered = False
+        self.update()
+        super().leaveEvent(event)
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        p.setRenderHint(QPainter.TextAntialiasing, True)
+        t = get_theme(self._theme_key)
+
+        box_sz = 15.0
+        box_x = 1.0
+        box_y = (self.height() - box_sz) / 2.0
+        box_rect = QRectF(box_x, box_y, box_sz, box_sz)
+
+        enabled = self.isEnabled()
+        checked = self.isChecked()
+
+        if checked:
+            fill = QColor(self._accent)
+            if not enabled:
+                fill.setAlpha(95)
+            p.setPen(Qt.NoPen)
+            p.setBrush(fill)
+            p.drawRoundedRect(box_rect, 4.0, 4.0)
+
+            tick_col = QColor("#ffffff") if self._custom_accent and self._theme_key == "light" else QColor(t["check_tick"])
+            tick_pen = QPen(tick_col, 1.85, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
+            p.setPen(tick_pen)
+            p.setBrush(Qt.NoBrush)
+            tick = QPainterPath()
+            tick.moveTo(box_x + 3.4, box_y + 7.9)
+            tick.lineTo(box_x + 6.3, box_y + 10.8)
+            tick.lineTo(box_x + 11.6, box_y + 4.6)
+            p.drawPath(tick)
+        else:
+            obd = QColor(*t["check_off_bd"])
+            obg = QColor(*t["check_off_bg"])
+            if self._hovered and enabled:
+                obd.setAlpha(min(220, obd.alpha() + 50))
+                obg.setAlpha(min(40, obg.alpha() + 8))
+            elif not enabled:
+                obd.setAlpha(max(24, obd.alpha() // 3))
+            p.setPen(QPen(obd, 1.0))
+            p.setBrush(obg)
+            p.drawRoundedRect(box_rect, 4.0, 4.0)
+
+        p.setFont(self.font())
+        p.setPen(QColor(t["text_primary"]) if enabled else QColor(t["text_muted"]))
+        text_x = box_x + box_sz + 8.0
+        p.drawText(
+            QRectF(text_x, 0.0, max(0.0, self.width() - text_x), float(self.height())),
+            Qt.AlignVCenter | Qt.AlignLeft,
+            self.text(),
+        )
+
+
+class GeminiStarBadge(QWidget):
+    def __init__(self, star_diameter: float = 14.0, parent=None):
+        super().__init__(parent)
+        self._radius = star_diameter / 2.0
+        sz = int(math.ceil(star_diameter + 4.0))
+        self.setFixedSize(sz, sz)
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        _draw_gemini_star(p, self.width() / 2.0, self.height() / 2.0, self._radius, 0.25)
+
+
+class ChannelBadge(QFrame):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("badge")
+        self._theme_key = "charcoal"
+        self._dot_color = QColor("#8e95a4")
+        self._text = "待同步"
+        self._font = _make_mono_font(8.0, bold=False)
+        self.setFixedHeight(24)
+        self._update_size()
+
+    def set_theme(self, theme_key: str):
+        self._theme_key = theme_key if theme_key in UI_THEMES else "charcoal"
+        self.update()
+
+    def set_status(self, dot_color: str, text: str):
+        c = QColor(dot_color)
+        if c.isValid():
+            self._dot_color = c
+        self._text = text
+        self._update_size()
+        self.update()
+
+    def _update_size(self):
+        fm = QFontMetricsF(self._font)
+        w = int(math.ceil(9.0 + 6.0 + 6.0 + fm.horizontalAdvance(self._text) + 10.0))
+        self.setFixedWidth(max(64, w))
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        p.setRenderHint(QPainter.TextAntialiasing, True)
+        t = get_theme(self._theme_key)
+        rect = QRectF(0.5, 0.5, self.width() - 1.0, self.height() - 1.0)
+        p.setPen(QPen(QColor(*t["subcard_border"]), 1.0))
+        p.setBrush(QColor(*t["track_bg"]))
+        p.drawRoundedRect(rect, 6.0, 6.0)
+
+        cy = self.height() / 2.0
+        p.setPen(Qt.NoPen)
+        p.setBrush(self._dot_color)
+        p.drawEllipse(QPointF(11.0, cy), 2.8, 2.8)
+
+        p.setFont(self._font)
+        p.setPen(QColor(t["text_primary"]))
+        p.drawText(QRectF(18.0, 0.0, self.width() - 24.0, float(self.height())), Qt.AlignVCenter | Qt.AlignLeft, self._text)
+
+
+# ================= 1. 同源主题右键菜单 =================
 class CosmicMenu(QMenu):
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._theme_key = "charcoal"
         self.setWindowFlags(self.windowFlags() | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint | Qt.WindowStaysOnTopHint)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
-        self.setStyleSheet("""
-            QMenu {
+        self.set_theme("charcoal")
+
+    def set_theme(self, theme_key: str):
+        self._theme_key = theme_key if theme_key in UI_THEMES else "charcoal"
+        t = get_theme(self._theme_key)
+        sep_col = "rgba(15, 23, 42, 0.10)" if self._theme_key == "light" else "rgba(255, 255, 255, 0.08)"
+        self.setStyleSheet(f"""
+            QMenu {{
                 background: transparent;
                 border: none;
-                padding: 10px 8px;
-                color: #e6ecff;
+                padding: 8px 6px;
+                color: {t["text_primary"]};
                 font-family: "Microsoft YaHei UI";
                 font-size: 9pt;
-            }
-            QMenu::item {
+            }}
+            QMenu::item {{
                 background: transparent;
-                padding: 7px 22px 7px 14px;
+                padding: 7px 20px 7px 14px;
                 margin: 2px 4px;
-                border-radius: 8px;
-            }
-            QMenu::item:selected {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                    stop:0 rgba(66, 133, 244, 0.36),
-                    stop:0.6 rgba(155, 114, 203, 0.32),
-                    stop:1 rgba(217, 101, 112, 0.22));
-                color: #ffffff;
-            }
-            QMenu::separator {
+                border-radius: 7px;
+            }}
+            QMenu::item:selected {{
+                background: {t["menu_hover"]};
+                color: {t["text_primary"]};
+            }}
+            QMenu::separator {{
                 height: 1px;
-                margin: 5px 14px;
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                    stop:0 rgba(120, 150, 255, 0.0),
-                    stop:0.5 rgba(155, 130, 255, 0.45),
-                    stop:1 rgba(217, 101, 112, 0.0));
-            }
+                margin: 5px 12px;
+                background: {sep_col};
+            }}
         """)
+        self.update()
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -2861,24 +3289,24 @@ class CosmicMenu(QMenu):
     def paintEvent(self, event):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing, True)
+        t = get_theme(self._theme_key)
         rect = QRectF(4, 4, self.width() - 8, self.height() - 8)
 
-        for i, a in ((3, 26), (2, 42), (1, 64)):
+        for i, a in ((3, 20), (2, 34), (1, 50)):
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(4, 6, 16, a))
-            p.drawRoundedRect(rect.adjusted(-i, -i + 1, i, i + 2), 13 + i, 13 + i)
+            p.setBrush(QColor(0, 0, 0, a))
+            p.drawRoundedRect(rect.adjusted(-i, -i + 1, i, i + 2), 12 + i, 12 + i)
 
         bg = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        bg.setColorAt(0.0, QColor(18, 22, 36, 244))
-        bg.setColorAt(1.0, QColor(24, 19, 36, 244))
+        c0 = QColor(t["bg_start"])
+        c1 = QColor(t["bg_end"])
+        c0.setAlpha(t["bg_alpha"])
+        c1.setAlpha(t["bg_alpha"])
+        bg.setColorAt(0.0, c0)
+        bg.setColorAt(1.0, c1)
         p.setBrush(QBrush(bg))
-
-        bd = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        bd.setColorAt(0.0, QColor(72, 149, 255, 185))
-        bd.setColorAt(0.5, QColor(155, 114, 203, 175))
-        bd.setColorAt(1.0, QColor(217, 101, 130, 165))
-        p.setPen(QPen(QBrush(bd), 1.15))
-        p.drawRoundedRect(rect, 13, 13)
+        p.setPen(QPen(QColor(*t["border"]), 1.0))
+        p.drawRoundedRect(rect, 12, 12)
         p.end()
 
         super().paintEvent(event)
@@ -3206,18 +3634,19 @@ class BubbleDialogueEngine:
         )
 
 
-# ================= 2.5 全息猫耳梦境思考气泡（透明度同步） =================
+# ================= 2.5 猫耳梦境思考气泡（透明度同步） =================
 class DreamBubble(QWidget):
     THEMES = {
-        "normal": [QColor("#4285f4"), QColor("#9b72cb"), QColor("#d96570")],
-        "warn": [QColor("#f59e0b"), QColor("#fbbf24"), QColor("#fb7185")],
-        "danger": [QColor("#ef4444"), QColor("#f43f5e"), QColor("#fb7185")],
-        "celebrate": [QColor("#2dd4bf"), QColor("#60a5fa"), QColor("#f472b6")],
+        "normal": QColor(167, 139, 250, 70),
+        "warn": QColor(245, 158, 11, 120),
+        "danger": QColor(248, 113, 113, 135),
+        "celebrate": QColor(52, 211, 153, 115),
     }
 
     def __init__(self):
         super().__init__(None, Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowTransparentForInput)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self._theme_key = "charcoal"
         self._text = ""
         self._lines: list[str] = []
         self._items: list[dict] = []
@@ -3240,14 +3669,15 @@ class DreamBubble(QWidget):
         self._font.setPointSizeF(8.5)
         self._font_tag = QFont("Microsoft YaHei UI", 8)
         self._font_tag.setBold(True)
-        self._font_val = QFont("Microsoft YaHei UI")
-        self._font_val.setPointSizeF(9.5)
-        self._font_val.setBold(True)
-        self._font_delta = QFont("Microsoft YaHei UI", 8)
-        self._font_delta.setBold(True)
+        self._font_val = _make_mono_font(9.2, bold=True)
+        self._font_delta = _make_mono_font(8.0, bold=True)
 
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._tick)
+
+    def set_theme(self, theme_key: str):
+        self._theme_key = theme_key if theme_key in UI_THEMES else "charcoal"
+        self.update()
 
     def set_target_opacity(self, alpha: float):
         self._target_opacity = max(0.3, min(1.0, float(alpha)))
@@ -3290,11 +3720,7 @@ class DreamBubble(QWidget):
         self._text = text or ""
         self._items = list(items or [])
         self._theme = theme if theme in self.THEMES else "normal"
-        if self._theme == "normal" and len(self._items) == 1 and self._items[0].get("color"):
-            c = QColor(self._items[0]["color"])
-            self._single_accent = c if c.isValid() else None
-        else:
-            self._single_accent = None
+        self._single_accent = None
 
         self._target_opacity = max(0.3, min(1.0, float(target_opacity)))
         if self._items:
@@ -3314,30 +3740,31 @@ class DreamBubble(QWidget):
             tag = str(item.get("tag", ""))
             val = str(item.get("val", ""))
             delta = str(item.get("delta") or "").strip()
-            pill_w = fm_tag.horizontalAdvance(tag) + 26.0
+            tag_w = 13.0 + fm_tag.horizontalAdvance(tag)
             val_w = fm_val.horizontalAdvance(val)
             delta_w = fm_delta.horizontalAdvance(delta) if delta else 0.0
-            row_w = pill_w + 14.0 + val_w + ((5.0 + delta_w) if delta else 0.0)
+            row_w = tag_w + 16.0 + val_w + ((6.0 + delta_w) if delta else 0.0)
             items_w = max(items_w, row_w)
-            measured.append((item, pill_w, delta, delta_w))
+            measured.append((item, tag_w, delta, delta_w))
         self._measured_items = measured
 
         fm_msg = QFontMetricsF(self._font)
-        max_text_w = max(256.0, min(290.0, items_w)) if self._items else 262.0
+        star_indent = 19.0
+        max_text_w = (max(252.0, min(296.0, items_w)) if self._items else 262.0) - star_indent
         if self._text:
             self._lines = self._wrap_text(self._text, fm_msg, max_text_w)
-            text_w = max(fm_msg.horizontalAdvance(line) for line in self._lines)
+            text_w = max(fm_msg.horizontalAdvance(line) for line in self._lines) + star_indent
         else:
             self._lines = []
             text_w = 0.0
 
         content_w = max(text_w, items_w)
-        self._box_w = max(156.0, content_w + 28.0)
+        self._box_w = max(164.0, content_w + 28.0)
 
         content_h = 0.0
         if self._measured_items:
             n_it = len(self._measured_items)
-            content_h += n_it * 22.0 + (n_it - 1) * 4.0
+            content_h += n_it * 21.0 + (n_it - 1) * 3.0
             if self._lines:
                 content_h += 12.0 if n_it > 1 else 6.0
         if self._lines:
@@ -3474,12 +3901,18 @@ class DreamBubble(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing, True)
         p.setRenderHint(QPainter.TextAntialiasing, True)
+        t = get_theme(self._theme_key)
 
-        if self._single_accent is not None:
-            ac = self._single_accent
-            colors = [ac.lighter(122), ac, ac.darker(115)]
-        else:
-            colors = self.THEMES[self._theme]
+        border_map = {
+            "normal": t["bubble_border"],
+            "warn": t["bubble_warn"],
+            "danger": t["bubble_danger"],
+            "celebrate": t["bubble_celebrate"],
+        }
+        border_col = QColor(*border_map.get(self._theme, t["bubble_border"]))
+        if self._hovered:
+            border_col.setAlpha(min(220, border_col.alpha() + 35))
+
         pad = 10.0
         ear_h = 13.0
         tail_h = 24.0
@@ -3487,38 +3920,23 @@ class DreamBubble(QWidget):
         box = QRectF(pad, box_top, self._box_w, self._box_h)
         bubble_path = self._build_cat_bubble_path(box)
 
-        halo_alpha = 72 if self._hovered else 42
-        p.setPen(QPen(QColor(colors[1].red(), colors[1].green(), colors[1].blue(), halo_alpha), 5.0))
-        p.setBrush(Qt.NoBrush)
-        p.drawPath(bubble_path)
+        # 柔和中性阴影
+        for offset, alpha in ((2.0, 22), (1.0, 36)):
+            p.save()
+            p.translate(0.0, offset)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(0, 0, 0, alpha))
+            p.drawPath(bubble_path)
+            p.restore()
 
         bg = QLinearGradient(box.topLeft(), box.bottomRight())
-        bg.setColorAt(0.0, QColor(18, 22, 38, 240))
-        bg.setColorAt(0.55, QColor(24, 21, 44, 242))
-        bg.setColorAt(1.0, QColor(30, 20, 42, 240))
-        p.setPen(Qt.NoPen)
+        bg.setColorAt(0.0, QColor(*t["bubble_bg_start"]))
+        bg.setColorAt(1.0, QColor(*t["bubble_bg_end"]))
+        p.setPen(QPen(border_col, 1.0))
         p.setBrush(QBrush(bg))
         p.drawPath(bubble_path)
 
-        p.save()
-        p.setClipPath(bubble_path)
-        nebula_x = box.left() + box.width() * (0.3 + 0.4 * ((math.sin(self._phase * 0.7) + 1) / 2))
-        nebula = QRadialGradient(nebula_x, box.center().y(), box.width() * 0.55)
-        nebula.setColorAt(0.0, QColor(colors[2].red(), colors[2].green(), colors[2].blue(), 38))
-        nebula.setColorAt(1.0, QColor(colors[0].red(), colors[0].green(), colors[0].blue(), 0))
-        p.setBrush(QBrush(nebula))
-        p.drawRect(box.adjusted(-4, -16, 4, 4))
-        p.restore()
-
-        border = QLinearGradient(box.topLeft(), box.bottomRight())
-        border.setColorAt(0.0, colors[0])
-        border.setColorAt(0.5, colors[1])
-        border.setColorAt(1.0, colors[2])
-        p.setPen(QPen(QBrush(border), 1.8 if self._hovered else 1.35))
-        p.setBrush(Qt.NoBrush)
-        p.drawPath(bubble_path)
-
-        ear_alpha = 165 if self._hovered else 95
+        ear_alpha = 165 if self._hovered else 132
         for tip_x in (box.left() + 30, box.right() - 30):
             inner_ear = QPainterPath()
             inner_ear.moveTo(tip_x, box.top() - 7.0)
@@ -3526,7 +3944,7 @@ class DreamBubble(QWidget):
             inner_ear.lineTo(tip_x + 4.0, box.top() - 1.2)
             inner_ear.closeSubpath()
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(colors[2].red(), colors[2].green(), colors[2].blue(), ear_alpha))
+            p.setBrush(QColor(244, 114, 182, ear_alpha))
             p.drawPath(inner_ear)
 
         anchor_x = box.left() + 32.0
@@ -3543,16 +3961,14 @@ class DreamBubble(QWidget):
                 (anchor_x - 3, box.top() - 28, 1.9),
             ]
         for idx, (dx, dy, dr) in enumerate(dots):
-            tw = 0.75 + 0.25 * math.sin(self._phase * 1.4 - idx * 0.9)
-            p.setPen(QPen(QColor(colors[idx % 3].red(), colors[idx % 3].green(), colors[idx % 3].blue(), int(200 * tw)), 1.0))
-            p.setBrush(QColor(22, 26, 46, int(225 * tw)))
+            tw = 0.8 + 0.2 * math.sin(self._phase * 1.1 - idx * 0.8)
+            dot_bd = QColor(border_col)
+            dot_bd.setAlpha(int(min(180, border_col.alpha() + 30) * tw))
+            dot_fill = QColor(*t["bubble_dot_fill"])
+            dot_fill.setAlpha(int(dot_fill.alpha() * tw))
+            p.setPen(QPen(dot_bd, 1.0))
+            p.setBrush(dot_fill)
             p.drawEllipse(QPointF(dx, dy), dr, dr)
-
-        for sx, sy, off in ((box.right() - 12, box.top() + 10, 0.0), (box.left() + 12, box.bottom() - 9, 2.3)):
-            tw = (math.sin(self._phase * 1.6 + off) + 1) / 2
-            p.setPen(Qt.NoPen)
-            p.setBrush(QColor(235, 240, 255, int(190 * tw)))
-            p.drawPath(make_star_path(sx, sy, 2.4 * (0.5 + 0.5 * tw), 0.28))
 
         left_x = box.left() + 14.0
         right_x = box.right() - 14.0
@@ -3560,54 +3976,50 @@ class DreamBubble(QWidget):
 
         if self._measured_items:
             n_it = len(self._measured_items)
-            for idx, (item, pill_w, delta_txt, delta_w) in enumerate(self._measured_items):
-                c = QColor(item.get("color", "#38bdf8"))
+            for idx, (item, tag_w, delta_txt, delta_w) in enumerate(self._measured_items):
+                c = QColor(item.get("color", t["sources"]["gemini"]))
                 if not c.isValid():
-                    c = QColor("#38bdf8")
-                pill_rect = QRectF(left_x, y, pill_w, 22.0)
-                p.setPen(QPen(QColor(c.red(), c.green(), c.blue(), 130), 0.9))
-                p.setBrush(QColor(c.red(), c.green(), c.blue(), 42))
-                p.drawRoundedRect(pill_rect, 6.0, 6.0)
+                    c = QColor(t["sources"]["gemini"])
 
                 p.setPen(Qt.NoPen)
                 p.setBrush(c)
-                p.drawEllipse(QPointF(pill_rect.left() + 10.5, pill_rect.center().y()), 2.5, 2.5)
+                p.drawEllipse(QPointF(left_x + 3.0, y + 10.5), 3.0, 3.0)
 
                 p.setFont(self._font_tag)
-                p.setPen(QColor("#eef4ff"))
+                p.setPen(QColor(t["text_primary"]))
                 p.drawText(
-                    QRectF(pill_rect.left() + 18.0, y, pill_w - 24.0, 22.0),
+                    QRectF(left_x + 13.0, y, tag_w - 13.0 + 4.0, 21.0),
                     Qt.AlignVCenter | Qt.AlignLeft,
                     str(item.get("tag", "")),
                 )
 
                 val_txt = str(item.get("val", ""))
-                val_col = QColor(item.get("val_color", "#ffffff"))
+                val_col = QColor(item.get("val_color", t["text_primary"]))
                 if delta_txt:
                     p.setFont(self._font_delta)
-                    p.setPen(QColor(item.get("delta_color", "#7dd3fc")))
+                    p.setPen(QColor(item.get("delta_color", t["bubble_delta"])))
                     p.drawText(
-                        QRectF(right_x - delta_w, y, delta_w, 22.0),
+                        QRectF(right_x - delta_w, y, delta_w, 21.0),
                         Qt.AlignVCenter | Qt.AlignRight,
                         delta_txt,
                     )
-                    val_right = right_x - delta_w - 5.0
+                    val_right = right_x - delta_w - 6.0
                 else:
                     val_right = right_x
 
                 p.setFont(self._font_val)
                 p.setPen(val_col)
                 p.drawText(
-                    QRectF(pill_rect.right() + 8.0, y, max(10.0, val_right - (pill_rect.right() + 8.0)), 22.0),
+                    QRectF(left_x + tag_w + 8.0, y, max(10.0, val_right - (left_x + tag_w + 8.0)), 21.0),
                     Qt.AlignVCenter | Qt.AlignRight,
                     val_txt,
                 )
-                y += 22.0 + (4.0 if idx < n_it - 1 else 0.0)
+                y += 21.0 + (3.0 if idx < n_it - 1 else 0.0)
 
             if self._lines:
                 if n_it > 1:
                     y += 6.0
-                    p.setPen(QPen(QColor(255, 255, 255, 28), 0.8))
+                    p.setPen(QPen(QColor(*t["divider"]), 1.0))
                     p.drawLine(QPointF(left_x, y), QPointF(right_x, y))
                     y += 6.0
                 else:
@@ -3615,12 +4027,13 @@ class DreamBubble(QWidget):
 
         if self._lines:
             p.setFont(self._font)
-            p.setPen(QColor(240, 244, 255))
             fm_msg = QFontMetricsF(self._font)
             line_h = fm_msg.height()
+            _draw_gemini_star(p, left_x + 6.5, y + line_h / 2.0, 6.5, 0.25)
+            p.setPen(QColor(t["text_primary"]))
             for idx, line in enumerate(self._lines):
                 p.drawText(
-                    QRectF(left_x, y, box.width() - 28.0, line_h),
+                    QRectF(left_x + 19.0, y, box.width() - 28.0 - 19.0, line_h),
                     Qt.AlignVCenter | Qt.AlignLeft,
                     line,
                 )
@@ -3634,14 +4047,17 @@ class CosmicTooltip(QWidget):
     def __init__(self):
         super().__init__(None, Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowTransparentForInput)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self._theme_key = "charcoal"
         self._payload: dict = {}
         self._font_title = QFont("Microsoft YaHei UI", 10)
         self._font_title.setBold(True)
         self._font_sub = QFont("Microsoft YaHei UI")
         self._font_sub.setPointSizeF(8.5)
         self._font_sub.setBold(True)
-        self._font_val = QFont("Microsoft YaHei UI", 16)
-        self._font_val.setBold(True)
+        self._font_val = _make_mono_font(15.5, bold=True)
+        self._font_mono = _make_mono_font(8.3, bold=False)
+        self._font_mono_bold = _make_mono_font(8.5, bold=True)
+        self._font_mono_sm = _make_mono_font(7.6, bold=False)
         self._font_body = QFont("Microsoft YaHei UI")
         self._font_body.setPointSizeF(8.5)
         self._font_pill = QFont("Microsoft YaHei UI", 8)
@@ -3658,7 +4074,7 @@ class CosmicTooltip(QWidget):
             name = item.get("name", "")
             depth = item.get("depth", "")
             txt = f"{name}  {depth}" if depth else name
-            pw = fm_p.horizontalAdvance(txt) + 14.0
+            pw = min(max_w, fm_p.horizontalAdvance(txt) + 14.0)
             if cur_row and cur_x + pw > max_w:
                 rows.append(cur_row)
                 cur_row = []
@@ -3725,6 +4141,10 @@ class CosmicTooltip(QWidget):
         h += 14.0  # bottom pad
         return h
 
+    def set_theme(self, theme_key: str):
+        self._theme_key = theme_key if theme_key in UI_THEMES else "charcoal"
+        self.update()
+
     def set_payload_and_show(self, payload: dict, anchor_rect: QRectF):
         self._payload = payload or {}
         h = self._measure_height()
@@ -3747,39 +4167,58 @@ class CosmicTooltip(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing, True)
         p.setRenderHint(QPainter.TextAntialiasing, True)
+        t = get_theme(self._theme_key)
 
         rect = QRectF(6, 6, self.width() - 12, self.height() - 12)
-        for i, alpha in ((3, 24), (2, 42), (1, 62)):
+        for i, alpha in ((3, 20), (2, 34), (1, 50)):
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(4, 6, 14, alpha))
-            p.drawRoundedRect(rect.adjusted(-i, -i + 1, i, i + 2), 12 + i, 12 + i)
+            p.setBrush(QColor(0, 0, 0, alpha))
+            p.drawRoundedRect(rect.adjusted(-i, -i + 1, i, i + 2), 14 + i, 14 + i)
 
         bg = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        bg.setColorAt(0.0, QColor(16, 20, 34, 248))
-        bg.setColorAt(1.0, QColor(20, 19, 36, 248))
+        c0 = QColor(t["bg_start"])
+        c1 = QColor(t["bg_end"])
+        c0.setAlpha(t["bg_alpha"])
+        c1.setAlpha(t["bg_alpha"])
+        bg.setColorAt(0.0, c0)
+        bg.setColorAt(1.0, c1)
         p.setBrush(QBrush(bg))
-
-        bd = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        bd.setColorAt(0.0, QColor(66, 133, 244, 185))
-        bd.setColorAt(0.5, QColor(155, 114, 203, 165))
-        bd.setColorAt(1.0, QColor(217, 101, 112, 165))
-        p.setPen(QPen(QBrush(bd), 1.15))
-        p.drawRoundedRect(rect, 12, 12)
+        p.setPen(QPen(QColor(*t["border"]), 1.0))
+        p.drawRoundedRect(rect, 14, 14)
 
         left = rect.left() + 14.0
         right = rect.right() - 14.0
         inner_w = right - left
         y = rect.top() + 14.0
 
-        # 标题 + 等级徽标
+        # 标题 + 来源色圆点 + 等级徽标
+        dot_col_hex = self._payload.get("dotColor")
+        if dot_col_hex:
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(dot_col_hex))
+            p.drawEllipse(QPointF(left + 3.0, y + 11.0), 3.0, 3.0)
+            head_x = left + 12.0
+        else:
+            _draw_gemini_star(p, left + 6.0, y + 11.0, 6.0, 0.25)
+            head_x = left + 16.0
+
         p.setFont(self._font_title)
-        p.setPen(QColor("#ffffff"))
-        p.drawText(QRectF(left, y, inner_w * 0.68, 22), Qt.AlignVCenter | Qt.AlignLeft, self._payload.get("head", ""))
+        p.setPen(QColor(t["text_primary"]))
+        p.drawText(QRectF(head_x, y, inner_w * 0.65, 22), Qt.AlignVCenter | Qt.AlignLeft, self._payload.get("head", ""))
+
         sub = self._payload.get("sub", "")
         if sub:
             p.setFont(self._font_sub)
-            p.setPen(QColor(self._payload.get("subColor", "#93c5fd")))
-            p.drawText(QRectF(left + inner_w * 0.52, y, inner_w * 0.48, 22), Qt.AlignVCenter | Qt.AlignRight, sub)
+            sub_col = QColor(self._payload.get("subColor", t["text_secondary"]))
+            sub_dot = self._payload.get("subDotColor")
+            if sub_dot:
+                fm_sub = QFontMetricsF(self._font_sub)
+                sw = fm_sub.horizontalAdvance(sub)
+                p.setPen(Qt.NoPen)
+                p.setBrush(QColor(sub_dot))
+                p.drawEllipse(QPointF(right - sw - 8.5, y + 11.0), 2.8, 2.8)
+            p.setPen(sub_col)
+            p.drawText(QRectF(left + inner_w * 0.48, y, inner_w * 0.52, 22), Qt.AlignVCenter | Qt.AlignRight, sub)
         y += 30.0
 
         cards = self._payload.get("cards") or []
@@ -3788,49 +4227,49 @@ class CosmicTooltip(QWidget):
         groups = self._payload.get("modelGroups") or []
         foot = self._payload.get("foot", "")
 
-        # 左右独立双子卡（5h vs 每周，彻底防串行）
+        # 左右独立双子卡（5h vs 每周）
         if cards:
             gap = 8.0
             cw = (inner_w - gap) / 2.0
             fm_s = QFontMetricsF(self._font_small)
-            fm_b = QFontMetricsF(self._font_body)
+            fm_m = QFontMetricsF(self._font_mono)
             card_rows = self._cards_rows_with_heights(cards)
             for r_idx, (chunk, ch) in enumerate(card_rows):
                 for col, c in enumerate(chunk):
                     cx = left + col * (cw + gap)
                     cy = y
                     box = QRectF(cx, cy, cw, ch)
-                    p.setPen(QPen(QColor(148, 175, 240, 48), 0.9))
-                    p.setBrush(QColor(255, 255, 255, 12))
-                    p.drawRoundedRect(box, 9, 9)
+                    p.setPen(QPen(QColor(*t["subcard_border"]), 1.0))
+                    p.setBrush(QColor(t["subcard"]))
+                    p.drawRoundedRect(box, 10, 10)
 
                     p.setFont(self._font_small)
-                    p.setPen(QColor("#a8bce3"))
+                    p.setPen(QColor(t["text_secondary"]))
                     title_txt = fm_s.elidedText(c.get("title", ""), Qt.ElideRight, cw - 20)
                     p.drawText(QRectF(cx + 10, cy + 7, cw - 20, 16), Qt.AlignVCenter | Qt.AlignLeft, title_txt)
 
                     p.setFont(self._font_val)
-                    p.setPen(QColor(c.get("color", "#ffffff")))
+                    p.setPen(QColor(c.get("color", t["text_primary"])))
                     p.drawText(QRectF(cx + 10, cy + 24, cw - 20, 28), Qt.AlignVCenter | Qt.AlignLeft, c.get("pct", ""))
 
                     qty_txt = (c.get("qty") or "").strip()
                     if qty_txt and qty_txt != "—":
-                        if fm_b.horizontalAdvance(qty_txt) <= cw - 20:
-                            p.setFont(self._font_body)
+                        if fm_m.horizontalAdvance(qty_txt) <= cw - 20:
+                            p.setFont(self._font_mono)
                             disp_qty = qty_txt
                         else:
-                            p.setFont(self._font_small)
-                            disp_qty = fm_s.elidedText(qty_txt, Qt.ElideRight, cw - 20)
-                        p.setPen(QColor("#e4eeff"))
+                            p.setFont(self._font_mono_sm)
+                            disp_qty = QFontMetricsF(self._font_mono_sm).elidedText(qty_txt, Qt.ElideRight, cw - 20)
+                        p.setPen(QColor(t["text_primary"]))
                         p.drawText(QRectF(cx + 10, cy + 54, cw - 20, 16), Qt.AlignVCenter | Qt.AlignLeft, disp_qty)
 
                         p.setFont(self._font_small)
-                        p.setPen(QColor("#8fa4cc"))
+                        p.setPen(QColor(t["text_secondary"]))
                         rst_txt = fm_s.elidedText(c.get("reset", ""), Qt.ElideRight, cw - 20)
                         p.drawText(QRectF(cx + 10, cy + 72, cw - 20, 14), Qt.AlignVCenter | Qt.AlignLeft, rst_txt)
                     else:
                         p.setFont(self._font_small)
-                        p.setPen(QColor("#8fa4cc"))
+                        p.setPen(QColor(t["text_secondary"]))
                         rst_txt = fm_s.elidedText(c.get("reset", ""), Qt.ElideRight, cw - 20)
                         p.drawText(QRectF(cx + 10, cy + 58, cw - 20, 16), Qt.AlignVCenter | Qt.AlignLeft, rst_txt)
 
@@ -3840,14 +4279,23 @@ class CosmicTooltip(QWidget):
             if chan_rows or usage_rows or groups or foot:
                 y += 10.0
 
-        # 通道总览行（星核悬停专用，不重复显示额度）
+        # 通道总览行（星核悬停专用）
         if chan_rows:
             for ch_item in chan_rows:
+                dot_hex = ch_item.get("dotColor")
+                if dot_hex:
+                    p.setPen(Qt.NoPen)
+                    p.setBrush(QColor(dot_hex))
+                    p.drawEllipse(QPointF(left + 3.0, y + 11.0), 3.0, 3.0)
+                    name_x = left + 12.0
+                else:
+                    name_x = left
                 p.setFont(self._font_body)
-                p.setPen(QColor("#dce7ff"))
-                p.drawText(QRectF(left, y, inner_w * 0.45, 22), Qt.AlignVCenter | Qt.AlignLeft, ch_item.get("name", ""))
-                p.setPen(QColor(ch_item.get("color", "#93c5fd")))
-                p.drawText(QRectF(left + inner_w * 0.38, y, inner_w * 0.62, 22), Qt.AlignVCenter | Qt.AlignRight, ch_item.get("status", ""))
+                p.setPen(QColor(t["text_primary"]))
+                p.drawText(QRectF(name_x, y, inner_w * 0.45, 22), Qt.AlignVCenter | Qt.AlignLeft, ch_item.get("name", ""))
+                p.setFont(self._font_mono)
+                p.setPen(QColor(ch_item.get("color", t["text_secondary"])))
+                p.drawText(QRectF(left + inner_w * 0.36, y, inner_w * 0.64, 22), Qt.AlignVCenter | Qt.AlignRight, ch_item.get("status", ""))
                 y += 26.0
             if usage_rows or groups or foot:
                 y += 6.0
@@ -3855,37 +4303,39 @@ class CosmicTooltip(QWidget):
         # 按模型拆分的调用明细（AI Studio 专用）
         if usage_rows:
             y += 2.0
-            p.setPen(QPen(QColor(255, 255, 255, 28), 0.9))
+            p.setPen(QPen(QColor(*t["divider"]), 1.0))
             p.drawLine(QPointF(left, y), QPointF(right, y))
             y += 10.0
 
             p.setFont(self._font_sub)
-            p.setPen(QColor("#5eead4"))
-            p.drawText(QRectF(left, y, inner_w, 18), Qt.AlignVCenter | Qt.AlignLeft, "◆ 按模型调用明细")
+            p.setPen(QColor(t["text_secondary"]))
+            p.drawText(QRectF(left, y, inner_w, 18), Qt.AlignVCenter | Qt.AlignLeft, "按模型调用明细")
             y += 22.0
 
             fm_sub = QFontMetricsF(self._font_sub)
-            fm_sm = QFontMetricsF(self._font_small)
+            fm_mono_b = QFontMetricsF(self._font_mono_bold)
+            fm_ms = QFontMetricsF(self._font_mono_sm)
             for u_idx, u in enumerate(usage_rows):
                 row_box = QRectF(left, y, inner_w, 40.0)
-                p.setPen(QPen(QColor(45, 212, 191, 52), 0.8))
-                p.setBrush(QColor(45, 212, 191, 14))
-                p.drawRoundedRect(row_box, 7.0, 7.0)
+                p.setPen(QPen(QColor(*t["subcard_border"]), 1.0))
+                p.setBrush(QColor(t["subcard"]))
+                p.drawRoundedRect(row_box, 8.0, 8.0)
 
-                pct_txt = f"{float(u.get('pct', 0)):g}%"
-                pct_w = max(36.0, fm_sub.horizontalAdvance(pct_txt) + 6.0)
-                p.setFont(self._font_sub)
-                p.setPen(QColor(u.get("color", "#e8f1ff")))
+                pct_txt = f"{float(u.get('pct', 0)):.1f}%"
+                pct_w = max(46.0, fm_mono_b.horizontalAdvance(pct_txt) + 6.0)
+                p.setFont(self._font_mono_bold)
+                p.setPen(QColor(u.get("color", t["ok"])))
                 p.drawText(QRectF(left + inner_w - 10.0 - pct_w, y + 5.0, pct_w, 15.0), Qt.AlignVCenter | Qt.AlignRight, pct_txt)
 
                 name_max_w = inner_w - 20.0 - pct_w - 8.0
                 name_txt = fm_sub.elidedText(u.get("name", "模型"), Qt.ElideRight, name_max_w)
-                p.setPen(QColor("#ebf3ff"))
+                p.setFont(self._font_sub)
+                p.setPen(QColor(t["text_primary"]))
                 p.drawText(QRectF(left + 10.0, y + 5.0, name_max_w, 15.0), Qt.AlignVCenter | Qt.AlignLeft, name_txt)
 
-                p.setFont(self._font_small)
-                p.setPen(QColor("#9fb5dc"))
-                det_txt = fm_sm.elidedText(u.get("detail", ""), Qt.ElideRight, inner_w - 20.0)
+                p.setFont(self._font_mono_sm)
+                p.setPen(QColor(t["text_secondary"]))
+                det_txt = fm_ms.elidedText(u.get("detail", ""), Qt.ElideRight, inner_w - 20.0)
                 p.drawText(QRectF(left + 10.0, y + 21.0, inner_w - 20.0, 14.0), Qt.AlignVCenter | Qt.AlignLeft, det_txt)
 
                 y += 40.0
@@ -3894,10 +4344,10 @@ class CosmicTooltip(QWidget):
             if groups or foot:
                 y += 8.0
 
-        # 分组胶囊模型列表
+        # 分组模型标签列表
         if groups:
             y += 2.0
-            p.setPen(QPen(QColor(255, 255, 255, 28), 0.9))
+            p.setPen(QPen(QColor(*t["divider"]), 1.0))
             p.drawLine(QPointF(left, y), QPointF(right, y))
             y += 10.0
 
@@ -3905,9 +4355,13 @@ class CosmicTooltip(QWidget):
             for g_idx, g in enumerate(groups):
                 locked = bool(g.get("locked"))
                 p.setFont(self._font_sub)
-                p.setPen(QColor("#8e9fc4") if locked else QColor("#7dd3fc"))
-                prefix = "🔒 " if locked else "◆ "
-                p.drawText(QRectF(left, y, inner_w, 18), Qt.AlignVCenter | Qt.AlignLeft, prefix + g.get("group", ""))
+                if locked:
+                    _draw_lock_icon(p, left, y + 3.0, 12.0, QColor(t["text_muted"]))
+                    p.setPen(QColor(t["text_muted"]))
+                    p.drawText(QRectF(left + 17.0, y, inner_w - 17.0, 18), Qt.AlignVCenter | Qt.AlignLeft, g.get("group", ""))
+                else:
+                    p.setPen(QColor(t["text_secondary"]))
+                    p.drawText(QRectF(left, y, inner_w, 18), Qt.AlignVCenter | Qt.AlignLeft, g.get("group", ""))
                 y += 22.0
 
                 pill_rows = self._layout_pills(g.get("items") or [], inner_w)
@@ -3916,46 +4370,80 @@ class CosmicTooltip(QWidget):
                     for item, pw in prow:
                         pr = QRectF(px, y, pw, 22.0)
                         if locked:
-                            p.setPen(QPen(QColor(148, 163, 184, 50), 0.8))
-                            p.setBrush(QColor(148, 163, 184, 20))
+                            p.setPen(QPen(QColor(*t["tooltip_lock_bd"]), 1.0))
+                            p.setBrush(QColor(*t["tooltip_lock_bg"]))
                         else:
-                            p.setPen(QPen(QColor(56, 189, 248, 72), 0.8))
-                            p.setBrush(QColor(56, 189, 248, 28))
+                            p.setPen(QPen(QColor(*t["tooltip_pill_bd"]), 1.0))
+                            p.setBrush(QColor(*t["tooltip_pill_bg"]))
                         p.drawRoundedRect(pr, 6.0, 6.0)
 
                         p.setFont(self._font_pill)
                         name = item.get("name", "")
                         depth = item.get("depth", "")
-                        p.setPen(QColor("#96a6c8") if locked else QColor("#ebf3ff"))
+                        p.setPen(QColor(t["text_muted"]) if locked else QColor(t["text_primary"]))
                         p.drawText(QRectF(px + 7, y, pw - 14, 22), Qt.AlignVCenter | Qt.AlignLeft, name)
                         if depth:
                             nw = fm_p.horizontalAdvance(name + "  ")
-                            p.setPen(QColor("#7e8fb2") if locked else QColor("#7dd3fc"))
-                            p.drawText(QRectF(px + 7 + nw, y, pw - 14 - nw, 22), Qt.AlignVCenter | Qt.AlignLeft, depth)
+                            p.setPen(QColor(t["text_muted"]) if locked else QColor(t["text_secondary"]))
+                            p.drawText(QRectF(px + 7 + nw, y, max(0.0, pw - 14 - nw), 22), Qt.AlignVCenter | Qt.AlignLeft, depth)
                         px += pw + 6.0
                     y += 27.0
                 if g_idx < len(groups) - 1:
                     y += 6.0
 
         if foot:
-            p.setPen(QPen(QColor(255, 255, 255, 24), 0.9))
+            p.setPen(QPen(QColor(*t["divider"]), 1.0))
             p.drawLine(QPointF(left, y), QPointF(right, y))
             y += 8.0
             p.setFont(self._font_small)
-            p.setPen(QColor("#a3b5db"))
+            p.setPen(QColor(t["text_secondary"]))
             p.drawText(QRectF(left, y, inner_w, 16), Qt.AlignVCenter | Qt.AlignLeft, foot)
 
 
-# ================= 4. 舒展卡片化偏好设置浮窗 =================
+# ================= 4. 偏好设置浮窗 =================
+class _StatusLine(QWidget):
+    def __init__(self, text: str = "", color: str = "#7c8391", parent=None):
+        super().__init__(parent)
+        self._dot_color = QColor(color)
+        self._text_color = QColor(color)
+        self._text = text
+        self._font = QFont("Microsoft YaHei UI")
+        self._font.setPointSizeF(8.3)
+        self._font.setBold(True)
+        self.setFixedHeight(20)
+
+    def set_status(self, color: str, text: str):
+        self._dot_color = QColor(color)
+        self._text_color = QColor(color)
+        self._text = text
+        fm = QFontMetricsF(self._font)
+        self.setMinimumWidth(int(math.ceil(12.0 + fm.horizontalAdvance(text) + 4.0)))
+        self.update()
+
+    def paintEvent(self, _event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        p.setRenderHint(QPainter.TextAntialiasing, True)
+        cy = self.height() / 2.0
+        p.setPen(Qt.NoPen)
+        p.setBrush(self._dot_color)
+        p.drawEllipse(QPointF(3.5, cy), 3.0, 3.0)
+        p.setFont(self._font)
+        p.setPen(self._text_color)
+        p.drawText(QRectF(11.0, 0.0, max(0.0, self.width() - 11.0), float(self.height())), Qt.AlignVCenter | Qt.AlignLeft, self._text)
+
+
 class CosmicSettingsWindow(QWidget):
     def __init__(self, owner: "GeminiQuotaWidget"):
         super().__init__(None, Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.owner = owner
         self.setAttribute(Qt.WA_TranslucentBackground, True)
         self.setFixedWidth(426)
+        self._theme_key = "charcoal"
         self._drag_offset: QPoint | None = None
         self._freq_buttons: dict[int, QPushButton] = {}
         self._studio_iv_buttons: dict[int, QPushButton] = {}
+        self._theme_buttons: dict[str, QPushButton] = {}
         self._build_ui()
 
     def _make_card(self) -> tuple[QFrame, QVBoxLayout]:
@@ -3966,90 +4454,112 @@ class CosmicSettingsWindow(QWidget):
         lay.setSpacing(9)
         return card, lay
 
-    def _build_ui(self):
-        self.setStyleSheet("""
-            QFrame#subCard {
-                background: rgba(24, 31, 52, 0.78);
-                border: 1px solid rgba(125, 152, 222, 0.26);
-                border-radius: 12px;
-            }
-            QLabel { color: #e4ecff; font-family: "Microsoft YaHei UI"; font-size: 9pt; background: transparent; }
-            QLabel#title { color: #ffffff; font-size: 10.5pt; font-weight: bold; }
-            QLabel#sec { color: #93c5fd; font-size: 8.8pt; font-weight: bold; }
-            QLabel#hint { color: #a1b2d6; font-size: 8.2pt; }
-            QLabel#badge {
-                color: #e0f0ff; font-size: 8.3pt; padding: 3px 9px;
-                background: rgba(56, 189, 248, 0.16);
-                border: 1px solid rgba(96, 165, 250, 0.42);
-                border-radius: 8px;
-            }
-            QPushButton#closeBtn {
-                background: transparent; color: #a5b4d6; border: none; font-size: 13pt; border-radius: 8px;
-            }
-            QPushButton#closeBtn:hover { background: rgba(255,255,255,0.12); color: #ffffff; }
-            QPushButton#pillBtn {
-                background: rgba(34, 42, 68, 0.92); color: #cdd9f6;
-                border: 1px solid rgba(110, 132, 196, 0.34); border-radius: 9px;
+    def _apply_theme_stylesheet(self, theme_key: str):
+        t = get_theme(theme_key)
+        close_hover_bg = "rgba(15, 23, 42, 0.08)" if theme_key == "light" else "rgba(255, 255, 255, 0.09)"
+        self.setStyleSheet(f"""
+            QFrame#subCard {{
+                background: {t["settings_card_bg"]};
+                border: 1px solid {t["settings_card_bd"]};
+                border-radius: 10px;
+            }}
+            QLabel {{ color: {t["text_primary"]}; font-family: "Microsoft YaHei UI"; font-size: 9pt; background: transparent; }}
+            QLabel#title {{ color: {t["text_primary"]}; font-size: 10.5pt; font-weight: bold; }}
+            QLabel#sec {{ color: {t["text_primary"]}; font-size: 8.8pt; font-weight: bold; }}
+            QLabel#hint {{ color: {t["text_secondary"]}; font-size: 8.2pt; }}
+            QLabel#kbd {{
+                background: {t["kbd_bg"]};
+                color: {t["text_primary"]};
+                border: 1px solid {t["kbd_bd"]};
+                border-bottom: 2px solid {t["kbd_bd_b"]};
+                border-radius: 5px;
+                padding: 1px 6px;
+                font-family: "Cascadia Mono", "Consolas", "Microsoft YaHei UI";
+                font-size: 8pt;
+            }}
+            QPushButton#closeBtn {{
+                background: transparent; color: {t["text_secondary"]}; border: none; font-size: 13pt; border-radius: 7px;
+            }}
+            QPushButton#closeBtn:hover {{ background: {close_hover_bg}; color: {t["text_primary"]}; }}
+            QPushButton#pillBtn {{
+                background: {t["pill_bg"]}; color: {t["text_secondary"]};
+                border: 1px solid {t["pill_bd"]}; border-radius: 6px;
                 padding: 6px 0px; font-family: "Microsoft YaHei UI"; font-size: 8.5pt;
-            }
-            QPushButton#pillBtn:hover { border-color: rgba(130, 165, 255, 0.85); color: #ffffff; }
-            QPushButton#pillBtn[active="true"] {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #4285f4, stop:0.55 #9b72cb, stop:1 #d96570);
-                color: #ffffff; border: none; font-weight: bold;
-            }
-            QPushButton#actionBtn {
-                background: rgba(46, 58, 94, 0.94); color: #eef4ff;
-                border: 1px solid rgba(132, 156, 228, 0.48); border-radius: 9px;
-                padding: 5px 13px; font-family: "Microsoft YaHei UI"; font-size: 8.5pt;
-            }
-            QPushButton#actionBtn:hover {
-                background: rgba(66, 95, 168, 0.9); border-color: #93c5fd; color: #ffffff;
-            }
-            QCheckBox {
-                color: #e4ecff; spacing: 8px; font-family: "Microsoft YaHei UI"; font-size: 8.8pt;
-            }
-            QCheckBox:disabled { color: #7482a3; }
-            QCheckBox::indicator {
-                width: 15px; height: 15px; border-radius: 5px;
-                border: 1px solid rgba(135, 158, 222, 0.6); background: rgba(20, 25, 42, 0.95);
-            }
-            QCheckBox::indicator:checked {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #4285f4, stop:1 #9b72cb);
-                border: 1px solid #a5b4fc;
-            }
-            QSlider::groove:horizontal {
-                height: 6px; border-radius: 3px; background: rgba(38, 46, 72, 0.95);
-            }
-            QSlider::sub-page:horizontal {
-                height: 6px; border-radius: 3px;
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #4285f4, stop:0.55 #9b72cb, stop:1 #d96570);
-            }
-            QSlider::handle:horizontal {
-                width: 15px; height: 15px; margin: -5px 0; border-radius: 7px;
-                background: #f4f8ff; border: 2px solid #818cf8;
-            }
+            }}
+            QPushButton#pillBtn:hover {{ border-color: {t["pill_hover_bd"]}; color: {t["text_primary"]}; }}
+            QPushButton#pillBtn[active="true"] {{
+                background: {t["pill_active_bg"]};
+                color: {t["pill_active_fg"]}; border: 1px solid {t["pill_active_bg"]}; font-weight: bold;
+            }}
+            QPushButton#actionBtn {{
+                background: {t["btn_bg"]}; color: {t["text_primary"]};
+                border: 1px solid {t["btn_bd"]}; border-radius: 6px;
+                padding: 5px 12px; font-family: "Microsoft YaHei UI"; font-size: 8.5pt;
+            }}
+            QPushButton#actionBtn:hover {{
+                background: {t["btn_hover_bg"]}; border-color: {t["pill_hover_bd"]}; color: {t["text_primary"]};
+            }}
+            CleanCheckBox {{
+                color: {t["text_primary"]}; font-family: "Microsoft YaHei UI"; font-size: 8.8pt;
+            }}
+            QSlider::groove:horizontal {{
+                height: 5px; border-radius: 2px; background: {t["slider_track"]};
+            }}
+            QSlider::sub-page:horizontal {{
+                height: 5px; border-radius: 2px; background: {t["slider_fill"]};
+            }}
+            QSlider::handle:horizontal {{
+                width: 14px; height: 14px; margin: -5px 0; border-radius: 7px;
+                background: {t["slider_handle"]}; border: 1px solid {t["slider_handle_bd"]};
+            }}
         """)
+
+    def set_theme(self, theme_key: str):
+        self._theme_key = theme_key if theme_key in UI_THEMES else "charcoal"
+        t = get_theme(self._theme_key)
+        self._apply_theme_stylesheet(self._theme_key)
+        self.channel_badge.set_theme(self._theme_key)
+        self.chk_src_gemini.set_theme(self._theme_key, t["sources"]["gemini"])
+        self.chk_src_ag_gem.set_theme(self._theme_key, t["sources"]["ag_gem"])
+        self.chk_src_ag_cg.set_theme(self._theme_key, t["sources"]["ag_cg"])
+        self.chk_src_studio.set_theme(self._theme_key, t["sources"]["studio"])
+        for chk in (
+            self.chk_warm, self.chk_topmost, self.chk_bubble_master,
+            self.chk_b_change, self.chk_b_warn, self.chk_b_countdown, self.chk_b_reset, self.chk_b_idle,
+        ):
+            chk.set_theme(self._theme_key)
+        for key, btn in self._theme_buttons.items():
+            btn.setProperty("active", self._theme_key == key)
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
+        self.update()
+
+    def _build_ui(self):
+        self._apply_theme_stylesheet(self._theme_key)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(20, 18, 20, 20)
         root.setSpacing(10)
 
         top = QHBoxLayout()
-        title = QLabel("✦ Google AI 多源额度监控挂件 · 偏好设置")
+        top.setSpacing(8)
+        star_badge = GeminiStarBadge(14.0)
+        title = QLabel("偏好设置")
         title.setObjectName("title")
         close_btn = QPushButton("×")
         close_btn.setObjectName("closeBtn")
         close_btn.setFixedSize(28, 28)
         close_btn.clicked.connect(self.hide)
+        top.addWidget(star_badge)
         top.addWidget(title)
         top.addStretch()
         top.addWidget(close_btn)
         root.addLayout(top)
 
-        # 卡片 0：显示来源开关（纵向自动伸缩）
+        # 卡片 0：显示来源开关
         c0, l0 = self._make_card()
         h0 = QHBoxLayout()
-        sec0 = QLabel("显示来源（主卡片纵向自动伸缩）")
+        sec0 = QLabel("显示来源")
         sec0.setObjectName("sec")
         h0_hint = QLabel("数据随目录便携存储")
         h0_hint.setObjectName("hint")
@@ -4061,10 +4571,11 @@ class CosmicSettingsWindow(QWidget):
         sgrid = QGridLayout()
         sgrid.setHorizontalSpacing(14)
         sgrid.setVerticalSpacing(7)
-        self.chk_src_gemini = QCheckBox("GEMINI")
-        self.chk_src_ag_gem = QCheckBox("反重力 · Gemini")
-        self.chk_src_ag_cg = QCheckBox("反重力 · Claude / GPT")
-        self.chk_src_studio = QCheckBox("AI Studio (API 限额)")
+        t0 = get_theme(self._theme_key)
+        self.chk_src_gemini = CleanCheckBox("Gemini", t0["sources"]["gemini"])
+        self.chk_src_ag_gem = CleanCheckBox("反重力 · Gemini", t0["sources"]["ag_gem"])
+        self.chk_src_ag_cg = CleanCheckBox("反重力 · Claude & GPT", t0["sources"]["ag_cg"])
+        self.chk_src_studio = CleanCheckBox("AI Studio (API 限额)", t0["sources"]["studio"])
         for chk in (self.chk_src_gemini, self.chk_src_ag_gem, self.chk_src_ag_cg, self.chk_src_studio):
             chk.toggled.connect(self._on_sources_changed)
         sgrid.addWidget(self.chk_src_gemini, 0, 0)
@@ -4077,17 +4588,16 @@ class CosmicSettingsWindow(QWidget):
         c1, l1 = self._make_card()
         h1 = QHBoxLayout()
         h1.setSpacing(6)
-        sec1 = QLabel("同步频率与通道")
+        sec1 = QLabel("同步频率")
         sec1.setObjectName("sec")
         cal_btn = QPushButton("校准模型")
         cal_btn.setObjectName("actionBtn")
         cal_btn.clicked.connect(self._on_calibrate_models)
-        self.lbl_channel = QLabel("当前通道：检测中...")
-        self.lbl_channel.setObjectName("badge")
+        self.channel_badge = ChannelBadge()
         h1.addWidget(sec1)
         h1.addStretch()
         h1.addWidget(cal_btn)
-        h1.addWidget(self.lbl_channel)
+        h1.addWidget(self.channel_badge)
         l1.addLayout(h1)
 
         freq_row = QHBoxLayout()
@@ -4115,18 +4625,16 @@ class CosmicSettingsWindow(QWidget):
             studio_iv_row.addWidget(btn, 1)
         l1.addLayout(studio_iv_row)
 
-        self.chk_warm = QCheckBox("直连失效时保留后台浏览器（省去重启耗时）")
+        self.chk_warm = CleanCheckBox("直连失效时保留后台浏览器（省去重启耗时）")
         self.chk_warm.toggled.connect(self._on_warm_toggled)
         l1.addWidget(self.chk_warm)
 
         acc_row = QHBoxLayout()
-        self.lbl_login_status = QLabel("● 检测登录状态中...")
-        self.lbl_login_status.setObjectName("hint")
+        self.lbl_login_status = _StatusLine("检测登录状态中...", "#8e95a4")
         login_btn = QPushButton("登录 / 切换账号")
         login_btn.setObjectName("actionBtn")
         login_btn.clicked.connect(self.owner.open_login_window)
-        acc_row.addWidget(self.lbl_login_status)
-        acc_row.addStretch()
+        acc_row.addWidget(self.lbl_login_status, 1)
         acc_row.addWidget(login_btn)
         l1.addLayout(acc_row)
         root.addWidget(c1)
@@ -4135,6 +4643,21 @@ class CosmicSettingsWindow(QWidget):
         sec2 = QLabel("外观与防误触")
         sec2.setObjectName("sec")
         l2.addWidget(sec2)
+
+        theme_row = QHBoxLayout()
+        theme_row.setSpacing(5)
+        lbl_theme = QLabel("外观主题")
+        lbl_theme.setObjectName("hint")
+        lbl_theme.setFixedWidth(84)
+        theme_row.addWidget(lbl_theme)
+        for label, tkey in THEME_OPTIONS:
+            btn = QPushButton(label)
+            btn.setObjectName("pillBtn")
+            btn.setMinimumHeight(28)
+            btn.clicked.connect(lambda _=False, k=tkey: self._select_theme(k))
+            self._theme_buttons[tkey] = btn
+            theme_row.addWidget(btn, 1)
+        l2.addLayout(theme_row)
 
         alpha_row = QHBoxLayout()
         alpha_row.setSpacing(12)
@@ -4147,18 +4670,34 @@ class CosmicSettingsWindow(QWidget):
         alpha_row.addWidget(self.slider_alpha)
         l2.addLayout(alpha_row)
 
-        self.chk_topmost = QCheckBox("始终置顶（悬停于其他常规窗口上方，全屏应用自动避让）")
+        self.chk_topmost = CleanCheckBox("始终置顶（悬停于其他常规窗口上方，全屏应用自动避让）")
         self.chk_topmost.toggled.connect(self._on_topmost_toggled)
         l2.addWidget(self.chk_topmost)
 
-        hotkey_hint = QLabel("穿透快捷键：Ctrl + Alt + L  ·  或双击托盘四芒星强制解锁")
-        hotkey_hint.setObjectName("hint")
-        l2.addWidget(hotkey_hint)
+        hotkey_row = QHBoxLayout()
+        hotkey_row.setSpacing(4)
+        hotkey_row.setContentsMargins(0, 1, 0, 0)
+        lbl_hk_pre = QLabel("穿透快捷键：")
+        lbl_hk_pre.setObjectName("hint")
+        hotkey_row.addWidget(lbl_hk_pre)
+        for idx_k, k_txt in enumerate(("Ctrl", "Alt", "L")):
+            if idx_k > 0:
+                plus = QLabel("+")
+                plus.setObjectName("hint")
+                hotkey_row.addWidget(plus)
+            cap = QLabel(k_txt)
+            cap.setObjectName("kbd")
+            hotkey_row.addWidget(cap)
+        lbl_hk_suf = QLabel(" · 双击托盘四芒星强制解锁")
+        lbl_hk_suf.setObjectName("hint")
+        hotkey_row.addWidget(lbl_hk_suf)
+        hotkey_row.addStretch()
+        l2.addLayout(hotkey_row)
         root.addWidget(c2)
 
         c3, l3 = self._make_card()
         b_top = QHBoxLayout()
-        sec3 = QLabel("哈基米梦境气泡")
+        sec3 = QLabel("梦境气泡")
         sec3.setObjectName("sec")
         lib_btn = QPushButton("语录库")
         lib_btn.setObjectName("actionBtn")
@@ -4172,18 +4711,18 @@ class CosmicSettingsWindow(QWidget):
         b_top.addWidget(test_btn)
         l3.addLayout(b_top)
 
-        self.chk_bubble_master = QCheckBox("开启彩蛋气泡提醒（双击星核可随时召唤）")
+        self.chk_bubble_master = CleanCheckBox("开启彩蛋气泡提醒（双击星核可随时召唤）")
         self.chk_bubble_master.toggled.connect(self._on_bubble_changed)
         l3.addWidget(self.chk_bubble_master)
 
         grid = QGridLayout()
         grid.setHorizontalSpacing(14)
         grid.setVerticalSpacing(7)
-        self.chk_b_change = QCheckBox("用量变动提醒")
-        self.chk_b_warn = QCheckBox("高额预警 (75%・90%)")
-        self.chk_b_countdown = QCheckBox("重置倒计时坚持提醒")
-        self.chk_b_reset = QCheckBox("额度重置满血庆祝")
-        self.chk_b_idle = QCheckBox("空闲陪伴冒泡（含时段问候）")
+        self.chk_b_change = CleanCheckBox("用量变动提醒")
+        self.chk_b_warn = CleanCheckBox("高额预警 (75% · 90%)")
+        self.chk_b_countdown = CleanCheckBox("重置倒计时坚持提醒")
+        self.chk_b_reset = CleanCheckBox("额度重置满血庆祝")
+        self.chk_b_idle = CleanCheckBox("空闲陪伴冒泡（含时段问候）")
         for chk in (self.chk_b_change, self.chk_b_warn, self.chk_b_countdown, self.chk_b_reset, self.chk_b_idle):
             chk.toggled.connect(self._on_bubble_changed)
         grid.addWidget(self.chk_b_change, 0, 0)
@@ -4199,31 +4738,38 @@ class CosmicSettingsWindow(QWidget):
     def sync_from_config(self):
         cfg = self.owner.config
         d = self.owner.data
+        tkey = cfg.get("theme", "charcoal")
+        if tkey != self._theme_key:
+            self.set_theme(tkey)
+        t = get_theme(self._theme_key)
+
         mode = d.get("mode", "")
         el = d.get("elapsed", 0)
         if mode == "api":
-            self.lbl_channel.setText(f"⚡ API直连 · {el}s")
+            self.channel_badge.set_status(t["ok"], f"API · {el}s")
         elif mode == "cdp+api":
-            self.lbl_channel.setText("⚡ 已锁定直连")
+            self.channel_badge.set_status(t["ok"], "已锁定直连")
         elif mode == "cdp":
-            self.lbl_channel.setText(f"🌐 后台内核 · {el}s")
+            self.channel_badge.set_status(t["cdp"], f"内核 · {el}s")
         else:
-            self.lbl_channel.setText("待同步")
+            self.channel_badge.set_status(t["text_secondary"], "待同步")
 
         logged_in, login_summary = self.owner._login_status()
         if logged_in:
             detail = login_summary.replace("已登录 · ", "", 1)
-            self.lbl_login_status.setText(f"● 已登录（{detail}）" if detail != "已登录" else "● 已登录")
-            self.lbl_login_status.setStyleSheet("color: #4ade80; font-size: 8.3pt; font-weight: bold;")
+            self.lbl_login_status.set_status(t["ok"], f"已登录（{detail}）" if detail != "已登录" else "已登录")
         else:
-            self.lbl_login_status.setText("● 未登录（请点击右侧登录）")
-            self.lbl_login_status.setStyleSheet("color: #f87171; font-size: 8.3pt; font-weight: bold;")
+            self.lbl_login_status.set_status(t["danger"], "未登录（请点击右侧登录）")
 
         self._block_signals(True)
         self.chk_src_gemini.setChecked(cfg["show_gemini"])
         self.chk_src_ag_gem.setChecked(cfg["show_ag_gemini"])
         self.chk_src_ag_cg.setChecked(cfg["show_ag_cg"])
         self.chk_src_studio.setChecked(cfg["show_studio"])
+        for key, btn in self._theme_buttons.items():
+            btn.setProperty("active", self._theme_key == key)
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
         for secs, btn in self._freq_buttons.items():
             btn.setProperty("active", cfg["refresh_seconds"] == secs)
             btn.style().unpolish(btn)
@@ -4269,6 +4815,10 @@ class CosmicSettingsWindow(QWidget):
             g = True
         self.owner.update_sources_config(g, ag, cg, st)
 
+    def _select_theme(self, theme_key: str):
+        self.owner.set_theme(theme_key)
+        self.sync_from_config()
+
     def _select_freq(self, secs: int):
         self.owner.set_refresh_seconds(secs)
         self.sync_from_config()
@@ -4282,7 +4832,7 @@ class CosmicSettingsWindow(QWidget):
 
     def _on_calibrate_models(self):
         if not self.owner.busy:
-            self.lbl_channel.setText("校准模型中...")
+            self.channel_badge.set_status("#4285f4", "校准中...")
         self.owner.trigger_refresh(manual=True, force_model_sync=True)
 
     def _on_alpha_changed(self, val: int):
@@ -4324,25 +4874,24 @@ class CosmicSettingsWindow(QWidget):
     def paintEvent(self, _event):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing, True)
+        t = get_theme(self._theme_key)
         rect = QRectF(6, 6, self.width() - 12, self.height() - 12)
 
-        for i, a in ((4, 22), (2.5, 40), (1, 65)):
+        for i, a in ((4, 18), (2.5, 32), (1, 50)):
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(4, 6, 16, a))
-            p.drawRoundedRect(rect.adjusted(-i, -i + 1, i, i + 2), 16 + i, 16 + i)
+            p.setBrush(QColor(0, 0, 0, a))
+            p.drawRoundedRect(rect.adjusted(-i, -i + 1, i, i + 2), 14 + i, 14 + i)
 
         bg = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        bg.setColorAt(0.0, QColor(16, 20, 34, 246))
-        bg.setColorAt(0.6, QColor(14, 17, 30, 248))
-        bg.setColorAt(1.0, QColor(24, 18, 38, 246))
+        c0 = QColor(t["bg_start"])
+        c1 = QColor(t["bg_end"])
+        c0.setAlpha(t["bg_alpha"])
+        c1.setAlpha(t["bg_alpha"])
+        bg.setColorAt(0.0, c0)
+        bg.setColorAt(1.0, c1)
         p.setBrush(QBrush(bg))
-
-        bd = QLinearGradient(rect.topLeft(), rect.bottomRight())
-        bd.setColorAt(0.0, QColor(66, 133, 244, 200))
-        bd.setColorAt(0.5, QColor(155, 114, 203, 190))
-        bd.setColorAt(1.0, QColor(217, 101, 130, 180))
-        p.setPen(QPen(QBrush(bd), 1.3))
-        p.drawRoundedRect(rect, 16, 16)
+        p.setPen(QPen(QColor(*t["border"]), 1.0))
+        p.drawRoundedRect(rect, 14, 14)
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
@@ -4368,9 +4917,9 @@ class WorkerSignals(QObject):
 
 
 class GeminiQuotaWidget(QWidget):
-    CARD_W = 328
+    CARD_W = 336
     PAD = 12
-    LEFT_W = 54
+    LEFT_W = 56
 
     def __init__(self):
         super().__init__(None)
@@ -4426,6 +4975,7 @@ class GeminiQuotaWidget(QWidget):
 
         self._border_angle = 0.0
         self._orbit_angle = 0.0
+        self._orbit_span = 0.0
         self._pulse_phase = 0.0
         self._wave_phase = 0.0
         self.CARD_H = 82
@@ -4442,6 +4992,8 @@ class GeminiQuotaWidget(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground, True)
         self.setMouseTracking(True)
         self._recompute_layout_size()
+        init_pct, _ = self._overall_max_pct_and_mode()
+        self._orbit_span = 0.0 if init_pct <= 0.05 else max(8.0, min(360.0, init_pct * 3.6))
         self.setWindowOpacity(self.config["alpha_pct"] / 100.0)
 
         self.tooltip = CosmicTooltip()
@@ -4450,6 +5002,7 @@ class GeminiQuotaWidget(QWidget):
         self.settings_win = CosmicSettingsWindow(self)
         self._place_window()
         self._init_menus_and_tray()
+        self._apply_theme_to_all()
 
         app_icon = self._make_star_icon()
         if QApplication.instance() is not None:
@@ -4489,15 +5042,18 @@ class GeminiQuotaWidget(QWidget):
             self.status_hint = "首次使用请右键 → 偏好设置登录账号"
 
     def _enabled_groups(self) -> list[dict]:
+        t = get_theme(self.config.get("theme"))
+        srcs = t["sources"]
+        title_col = QColor(t["text_primary"])
         agy = self.data.get("agy") or {}
         studio = self.data.get("studio") or {}
         groups = []
         if self.config.get("show_gemini", True):
             groups.append({
                 "key": "gemini",
-                "title": "GEMINI",
-                "color": QColor("#38bdf8"),
-                "title_color": QColor("#7dd3fc"),
+                "title": "Gemini",
+                "color": QColor(srcs["gemini"]),
+                "title_color": title_col,
                 "rows": [
                     ("gem_cur", "当前", self.data.get("currentPct")),
                     ("gem_wk", "本周", self.data.get("weeklyPct")),
@@ -4506,9 +5062,9 @@ class GeminiQuotaWidget(QWidget):
         if self.config.get("show_ag_gemini", True):
             groups.append({
                 "key": "ag_gem",
-                "title": "反重力 · GEMINI",
-                "color": QColor("#a855f7"),
-                "title_color": QColor("#c084fc"),
+                "title": "反重力 · Gemini",
+                "color": QColor(srcs["ag_gem"]),
+                "title_color": title_col,
                 "rows": [
                     ("ag_gem_cur", "当前", agy.get("gemCurPct")),
                     ("ag_gem_wk", "本周", agy.get("gemWkPct")),
@@ -4517,9 +5073,9 @@ class GeminiQuotaWidget(QWidget):
         if self.config.get("show_ag_cg", True):
             groups.append({
                 "key": "ag_cg",
-                "title": "反重力 · CLAUDE & GPT",
-                "color": QColor("#f472b6"),
-                "title_color": QColor("#f9a8d4"),
+                "title": "反重力 · Claude & GPT",
+                "color": QColor(srcs["ag_cg"]),
+                "title_color": title_col,
                 "rows": [
                     ("ag_cg_cur", "当前", agy.get("cgCurPct")),
                     ("ag_cg_wk", "本周", agy.get("cgWkPct")),
@@ -4534,9 +5090,9 @@ class GeminiQuotaWidget(QWidget):
             studio_lbl = "速率" if (studio_top and studio_metric in ("TPM", "RPM")) else "今日"
             groups.append({
                 "key": "studio",
-                "title": "AI STUDIO (API)",
-                "color": QColor("#2dd4bf"),
-                "title_color": QColor("#5eead4"),
+                "title": "AI Studio",
+                "color": QColor(srcs["studio"]),
+                "title_color": title_col,
                 "rows": [
                     ("studio_peak", studio_lbl, studio.get("peakPct")),
                 ],
@@ -4544,9 +5100,9 @@ class GeminiQuotaWidget(QWidget):
         if not groups:
             groups.append({
                 "key": "gemini",
-                "title": "GEMINI",
-                "color": QColor("#38bdf8"),
-                "title_color": QColor("#7dd3fc"),
+                "title": "Gemini",
+                "color": QColor(srcs["gemini"]),
+                "title_color": title_col,
                 "rows": [
                     ("gem_cur", "当前", self.data.get("currentPct")),
                     ("gem_wk", "本周", self.data.get("weeklyPct")),
@@ -4559,9 +5115,9 @@ class GeminiQuotaWidget(QWidget):
         y = 10.0
         for idx, g in enumerate(groups):
             if idx > 0:
-                y += 7.0
-            y += 18.0 + len(g["rows"]) * 21.0 + 4.0
-        self.CARD_H = max(84, int(y + 6.0))
+                y += 6.0
+            y += 32.0 + len(g["rows"]) * 20.0
+        self.CARD_H = max(92, int(y + 10.0))
         self.setFixedSize(self.CARD_W + self.PAD * 2, self.CARD_H + self.PAD * 2)
         self._star_rect = QRectF(self.PAD + 4, self.PAD + 6, self.LEFT_W, self.CARD_H - 12)
 
@@ -4588,12 +5144,16 @@ class GeminiQuotaWidget(QWidget):
         except (TypeError, ValueError):
             studio_iv = DEFAULT_CONFIG["studio_usage_interval_min"]
 
+        raw_theme = raw.get("theme", DEFAULT_CONFIG["theme"])
+        theme_key = raw_theme if raw_theme in UI_THEMES else DEFAULT_CONFIG["theme"]
+
         return {
             "x": raw.get("x", DEFAULT_CONFIG["x"]),
             "y": raw.get("y", DEFAULT_CONFIG["y"]),
             "refresh_seconds": ref_sec,
             "studio_usage_interval_min": studio_iv,
             "alpha_pct": max(30, min(100, int(raw.get("alpha_pct", DEFAULT_CONFIG["alpha_pct"])))),
+            "theme": theme_key,
             "keep_warm": bool(raw.get("keep_warm", DEFAULT_CONFIG["keep_warm"])),
             "locked": bool(raw.get("locked", DEFAULT_CONFIG["locked"])),
             "always_on_top": bool(raw.get("always_on_top", DEFAULT_CONFIG["always_on_top"])),
@@ -4684,43 +5244,81 @@ class GeminiQuotaWidget(QWidget):
             msg = self.dialogue.render("lock_on" if locked else "lock_off")
             self._show_bubble(msg, theme="normal", hold_sec=3.0, priority="manual")
 
-    # ---------- 极简 4 项右键菜单与托盘 ----------
+    # ---------- 右键菜单与托盘 ----------
     def _make_star_icon(self) -> QIcon:
-        pm = QPixmap(64, 64)
-        pm.fill(Qt.transparent)
-        p = QPainter(pm)
+        s = 128.0
+        hi = QPixmap(int(s), int(s))
+        hi.fill(Qt.transparent)
+        p = QPainter(hi)
         p.setRenderHint(QPainter.Antialiasing, True)
-        grad = QLinearGradient(8, 8, 56, 56)
-        grad.setColorAt(0.0, QColor("#38bdf8"))
-        grad.setColorAt(0.5, QColor("#9b72cb"))
-        grad.setColorAt(1.0, QColor("#f472b6"))
+
+        cx, cy, r = s * 0.50, s * 0.57, s * 0.39
+        head = QPainterPath()
+        head.addEllipse(QPointF(cx, cy), r, r * 0.94)
+
+        ear_l = QPainterPath()
+        ear_l.moveTo(0.14 * s, 0.48 * s)
+        ear_l.quadTo(0.12 * s, 0.12 * s, 0.22 * s, 0.11 * s)
+        ear_l.quadTo(0.33 * s, 0.11 * s, 0.44 * s, 0.24 * s)
+        ear_l.closeSubpath()
+
+        ear_r = QPainterPath()
+        ear_r.moveTo(0.86 * s, 0.48 * s)
+        ear_r.quadTo(0.88 * s, 0.12 * s, 0.78 * s, 0.11 * s)
+        ear_r.quadTo(0.67 * s, 0.11 * s, 0.56 * s, 0.24 * s)
+        ear_r.closeSubpath()
+
+        silhouette = head.united(ear_l).united(ear_r)
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(QColor("#8391AB"), max(2.2, s * 0.062), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.drawPath(silhouette)
+
+        inner_l = QPainterPath()
+        inner_l.moveTo(0.22 * s, 0.34 * s)
+        inner_l.lineTo(0.23 * s, 0.19 * s)
+        inner_l.lineTo(0.35 * s, 0.26 * s)
+        inner_l.closeSubpath()
+
+        inner_r = QPainterPath()
+        inner_r.moveTo(0.78 * s, 0.34 * s)
+        inner_r.lineTo(0.77 * s, 0.19 * s)
+        inner_r.lineTo(0.65 * s, 0.26 * s)
+        inner_r.closeSubpath()
+
         p.setPen(Qt.NoPen)
-        p.setBrush(QBrush(grad))
-        p.drawPath(make_star_path(32, 32, 26, 0.26))
+        p.setBrush(QColor(244, 114, 182, 225))
+        p.drawPath(inner_l)
+        p.drawPath(inner_r)
+
+        _draw_gemini_star(p, cx, cy + s * 0.01, s * 0.27, 0.26)
         p.end()
-        return QIcon(pm)
+
+        icon = QIcon()
+        for px in (16, 24, 32, 48, 64):
+            icon.addPixmap(hi.scaled(px, px, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        return icon
 
     def _init_menus_and_tray(self):
         self.card_menu = CosmicMenu(self)
-        self.act_refresh = self.card_menu.addAction("✦  立即刷新用量", lambda _=False: self.trigger_refresh(manual=True))
-        self.act_lock = self.card_menu.addAction("🔒 锁定防误触 (Ctrl+Alt+L)", self.toggle_lock)
-        self.act_topmost = self.card_menu.addAction("📌 取消始终置顶", self.toggle_always_on_top)
-        self.act_hide = self.card_menu.addAction("👁  隐藏悬浮卡片", self._toggle_visibility)
+        self.act_refresh = self.card_menu.addAction("立即刷新用量", lambda _=False: self.trigger_refresh(manual=True))
+        self.act_lock = self.card_menu.addAction("锁定防误触 (Ctrl+Alt+L)", self.toggle_lock)
+        self.act_topmost = self.card_menu.addAction("取消始终置顶", self.toggle_always_on_top)
+        self.act_hide = self.card_menu.addAction("隐藏悬浮卡片", self._toggle_visibility)
         self.card_menu.addSeparator()
-        self.act_settings = self.card_menu.addAction("⚙  偏好设置...", self.open_settings)
-        self.act_exit = self.card_menu.addAction("⏻  退出挂件", self._on_exit)
+        self.act_settings = self.card_menu.addAction("偏好设置...", self.open_settings)
+        self.act_exit = self.card_menu.addAction("退出挂件", self._on_exit)
         self.card_menu.aboutToShow.connect(self._sync_menu_labels)
         self.card_menu.aboutToHide.connect(self._schedule_reinforce_topmost)
 
         self.tray_menu = CosmicMenu(self)
         self.t_act_vis = self.tray_menu.addAction("隐藏悬浮卡片", self._toggle_visibility)
         self.t_act_lock = self.tray_menu.addAction("锁定防误触 (Ctrl+Alt+L)", self.toggle_lock)
-        self.t_act_topmost = self.tray_menu.addAction("📌 取消始终置顶", self.toggle_always_on_top)
+        self.t_act_topmost = self.tray_menu.addAction("取消始终置顶", self.toggle_always_on_top)
         self.tray_menu.addSeparator()
-        self.tray_menu.addAction("✦  立即刷新用量", lambda _=False: self.trigger_refresh(manual=True))
-        self.tray_menu.addAction("⚙  偏好设置...", self.open_settings)
+        self.tray_menu.addAction("立即刷新用量", lambda _=False: self.trigger_refresh(manual=True))
+        self.tray_menu.addAction("偏好设置...", self.open_settings)
         self.tray_menu.addSeparator()
-        self.tray_menu.addAction("⏻  退出挂件", self._on_exit)
+        self.tray_menu.addAction("退出挂件", self._on_exit)
         self.tray_menu.aboutToShow.connect(self._sync_menu_labels)
         self.tray_menu.aboutToHide.connect(self._schedule_reinforce_topmost)
 
@@ -4731,8 +5329,8 @@ class GeminiQuotaWidget(QWidget):
         self.tray.show()
 
     def _sync_menu_labels(self):
-        lock_txt = "🔓 解除穿透锁定 (Ctrl+Alt+L)" if self.config["locked"] else "🔒 锁定防误触 (Ctrl+Alt+L)"
-        top_txt = "📌 取消始终置顶" if self.config.get("always_on_top", True) else "📌 始终置顶"
+        lock_txt = "解除穿透锁定 (Ctrl+Alt+L)" if self.config["locked"] else "锁定防误触 (Ctrl+Alt+L)"
+        top_txt = "取消始终置顶" if self.config.get("always_on_top", True) else "始终置顶"
         self.act_lock.setText(lock_txt)
         self.t_act_lock.setText(lock_txt)
         self.act_topmost.setText(top_txt)
@@ -4840,6 +5438,29 @@ class GeminiQuotaWidget(QWidget):
         self.bubble.set_target_opacity(alpha)
         self._save_config()
 
+    def _apply_theme_to_all(self):
+        tkey = self.config.get("theme", "charcoal")
+        if tkey not in UI_THEMES:
+            tkey = "charcoal"
+        if hasattr(self, "card_menu"):
+            self.card_menu.set_theme(tkey)
+        if hasattr(self, "tray_menu"):
+            self.tray_menu.set_theme(tkey)
+        if hasattr(self, "tooltip"):
+            self.tooltip.set_theme(tkey)
+        if hasattr(self, "bubble"):
+            self.bubble.set_theme(tkey)
+        if hasattr(self, "settings_win"):
+            self.settings_win.set_theme(tkey)
+        self._refresh_tooltip()
+        self.update()
+
+    def set_theme(self, theme_key: str):
+        key = theme_key if theme_key in UI_THEMES else "charcoal"
+        self.config["theme"] = key
+        self._save_config()
+        self._apply_theme_to_all()
+
     def set_keep_warm(self, enabled: bool):
         self.config["keep_warm"] = enabled
         self._save_config()
@@ -4890,14 +5511,36 @@ class GeminiQuotaWidget(QWidget):
         })
         self._save_config()
 
-    # ---------- 60fps 舒展流光 HUD 渲染 ----------
+    # ---------- HUD 渲染与省电动画调度 ----------
     def _tick_animation(self):
-        self._border_angle = (self._border_angle + 0.72) % 360.0
-        target_boost = 2.2 if self.manual_busy else 1.0
-        self._orbit_boost += (target_boost - self._orbit_boost) * 0.12
-        self._orbit_angle = (self._orbit_angle + 1.45 * self._orbit_boost) % 360.0
-        self._pulse_phase = (self._pulse_phase + 0.038) % (math.pi * 2)
-        self._wave_phase = (self._wave_phase + 0.011) % 1.0
+        needs_redraw = False
+        max_pct, _ = self._overall_max_pct_and_mode()
+        idle_span = 0.0 if max_pct <= 0.05 else max(8.0, min(360.0, max_pct * 3.6))
+
+        if self.busy:
+            target_boost = 2.0 if self.manual_busy else 1.0
+            self._orbit_boost += (target_boost - self._orbit_boost) * 0.12
+            self._orbit_angle = (self._orbit_angle + 2.6 * self._orbit_boost) % 360.0
+            self._orbit_span += (75.0 - self._orbit_span) * 0.22
+            needs_redraw = True
+        else:
+            self._orbit_boost = 1.0
+            ang = self._orbit_angle % 360.0
+            if ang > 180.0:
+                ang -= 360.0
+            if abs(ang) > 0.4:
+                self._orbit_angle = (ang * 0.80) % 360.0
+                needs_redraw = True
+            elif self._orbit_angle != 0.0:
+                self._orbit_angle = 0.0
+                needs_redraw = True
+
+            if abs(idle_span - self._orbit_span) > 0.3:
+                self._orbit_span += (idle_span - self._orbit_span) * 0.18
+                needs_redraw = True
+            elif self._orbit_span != idle_span:
+                self._orbit_span = idle_span
+                needs_redraw = True
 
         agy = self.data.get("agy") or {}
         studio = self.data.get("studio") or {}
@@ -4912,89 +5555,79 @@ class GeminiQuotaWidget(QWidget):
         }
         for k, tv in targets.items():
             cur = self.disp_vals.get(k, 0.0)
-            self.disp_vals[k] = cur + (tv - cur) * 0.16
-        if self.isVisible():
+            diff = tv - cur
+            if abs(diff) > 0.05:
+                self.disp_vals[k] = cur + diff * 0.16
+                needs_redraw = True
+            elif cur != tv:
+                self.disp_vals[k] = tv
+                needs_redraw = True
+
+        if needs_redraw and self.isVisible():
             self.update()
 
-    def _draw_energy_bar(self, p: QPainter, card: QRectF, y: float, label: str, pct: float | None, disp_pct: float):
-        label_x = card.left() + self.LEFT_W + 14.0
+    def _draw_energy_bar(
+        self,
+        p: QPainter,
+        sub_rect: QRectF,
+        y: float,
+        label: str,
+        pct: float | None,
+        disp_pct: float,
+        bar_color: QColor | None = None,
+        theme: dict | None = None,
+    ):
+        t = theme or get_theme(self.config.get("theme"))
+        label_x = sub_rect.left() + 10.0
         p.setFont(QFont("Microsoft YaHei UI", 8))
-        p.setPen(QColor("#e2ecff"))
-        p.drawText(QRectF(label_x, y - 10, 30, 20), Qt.AlignVCenter | Qt.AlignLeft, label)
+        p.setPen(QColor(t["text_secondary"]))
+        p.drawText(QRectF(label_x, y - 10, 28, 20), Qt.AlignVCenter | Qt.AlignLeft, label)
 
-        bar_x = label_x + 32.0
-        bar_w = card.right() - bar_x - 56.0
-        bar_h = 7.4
+        bar_x = label_x + 31.0
+        pct_right = sub_rect.right() - 10.0
+        pct_w = 48.0
+        bar_w = pct_right - pct_w - 6.0 - bar_x
+        bar_h = 7.0
         bar_rect = QRectF(bar_x, y - bar_h / 2, bar_w, bar_h)
-        bar_clip = QPainterPath()
-        bar_clip.addRoundedRect(bar_rect, bar_h / 2, bar_h / 2)
 
-        p.setPen(QPen(QColor(110, 132, 188, 52), 0.8))
-        p.setBrush(QColor(15, 19, 34, 240))
+        p.setPen(QPen(QColor(*t["track_border"]), 0.8))
+        p.setBrush(QColor(*t["track_bg"]))
         p.drawRoundedRect(bar_rect, bar_h / 2, bar_h / 2)
 
-        p.setPen(QPen(QColor(255, 255, 255, 24), 0.8))
-        for q in (0.25, 0.5, 0.75):
-            qx = bar_x + bar_w * q
-            p.drawLine(QPointF(qx, bar_rect.top() + 1.4), QPointF(qx, bar_rect.bottom() - 1.4))
-
-        if pct is not None and disp_pct > 0.1:
+        if pct is not None and disp_pct > 0.05:
             ratio = max(0.0, min(1.0, disp_pct / 100.0))
             fill_w = max(bar_h, bar_w * ratio)
             fill_rect = QRectF(bar_x, y - bar_h / 2, fill_w, bar_h)
 
-            # 克制沉稳的正常色（冷青蓝）→ 75% 琥珀预警 → 90% 绯红高危
-            grad = QLinearGradient(bar_x, y, bar_x + bar_w, y)
             if pct >= 90:
-                grad.setColorAt(0.0, QColor("#ef4444"))
-                grad.setColorAt(1.0, QColor("#fb7185"))
+                fill_col = QColor(t["danger"])
             elif pct >= 75:
-                grad.setColorAt(0.0, QColor("#d97706"))
-                grad.setColorAt(1.0, QColor("#fbbf24"))
+                fill_col = QColor(t["warn"])
             else:
-                grad.setColorAt(0.0, QColor("#0ea5e9"))
-                grad.setColorAt(1.0, QColor("#38bdf8"))
+                fill_col = QColor(bar_color) if bar_color is not None else QColor(t["sources"]["gemini"])
 
+            bar_clip = QPainterPath()
+            bar_clip.addRoundedRect(bar_rect, bar_h / 2, bar_h / 2)
             p.save()
             p.setClipPath(bar_clip)
             p.setPen(Qt.NoPen)
-            p.setBrush(QBrush(grad))
+            p.setBrush(fill_col)
             p.drawRoundedRect(fill_rect, bar_h / 2, bar_h / 2)
-
-            wave_x = bar_x + (self._wave_phase * 1.4 - 0.2) * fill_w
-            wave = QLinearGradient(wave_x - 22, y, wave_x + 22, y)
-            wave.setColorAt(0.0, QColor(255, 255, 255, 0))
-            wave.setColorAt(0.5, QColor(255, 255, 255, 95))
-            wave.setColorAt(1.0, QColor(255, 255, 255, 0))
-            p.setBrush(QBrush(wave))
-            p.drawRect(QRectF(bar_x, bar_rect.top(), fill_w, bar_h))
-
-            p.setBrush(QColor(255, 255, 255, 50))
-            p.drawRect(QRectF(bar_x, bar_rect.top() + 0.7, fill_w, 1.2))
             p.restore()
 
-            tip_x = bar_x + fill_w - bar_h / 2
-            halo = QRadialGradient(tip_x, y, 6.5)
-            halo.setColorAt(0.0, QColor(255, 255, 255, 220))
-            halo.setColorAt(0.5, QColor(125, 211, 252, 85))
-            halo.setColorAt(1.0, QColor(125, 211, 252, 0))
-            p.setPen(Qt.NoPen)
-            p.setBrush(QBrush(halo))
-            p.drawEllipse(QPointF(tip_x, y), 6.5, 6.5)
-
-        val_txt = f"{pct:g}%" if pct is not None else "--"
-        if (pct or 0) >= 90:
-            val_color = QColor("#ff8088")
-        elif (pct or 0) >= 75:
-            val_color = QColor("#fde047")
+        val_txt = f"{pct:.1f}%" if pct is not None else "--"
+        if pct is None:
+            val_color = QColor(t["text_muted"])
+        elif pct >= 90:
+            val_color = QColor(t["danger"])
+        elif pct >= 75:
+            val_color = QColor(t["warn"])
         else:
-            val_color = QColor("#ffffff")
+            val_color = QColor(t["text_primary"])
 
-        font = QFont("Microsoft YaHei UI", 9)
-        font.setBold(True)
-        p.setFont(font)
+        p.setFont(_make_mono_font(8.6, bold=True))
         p.setPen(val_color)
-        p.drawText(QRectF(bar_x + bar_w + 4, y - 10, 44, 20), Qt.AlignVCenter | Qt.AlignRight, val_txt)
+        p.drawText(QRectF(bar_x + bar_w + 6.0, y - 10, pct_w, 20), Qt.AlignVCenter | Qt.AlignRight, val_txt)
 
     def _login_status(self) -> tuple[bool, str]:
         d = self.data
@@ -5053,299 +5686,186 @@ class GeminiQuotaWidget(QWidget):
             any_cdp = True
         return max_pct, any_cdp
 
-    def _draw_star_core(self, p: QPainter, card: QRectF, pulse: float):
-        cx = card.left() + self.LEFT_W / 2.0 + 4.0
+    def _draw_star_core(self, p: QPainter, card: QRectF, theme: dict | None = None):
+        t = theme or get_theme(self.config.get("theme"))
+        cx = card.left() + (self.LEFT_W + 4.0) / 2.0
         cy = card.center().y()
         max_pct, any_cdp = self._overall_max_pct_and_mode()
 
         # 悬停星核纵柱时的柔和底衬
         if self.hover_zone == "star":
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(66, 133, 244, 26))
-            p.drawRoundedRect(QRectF(card.left() + 6, card.top() + 7, self.LEFT_W - 4, card.height() - 14), 10, 10)
+            p.setBrush(QColor(*t["track_bg"]))
+            p.drawRoundedRect(QRectF(card.left() + 6, card.top() + 8, self.LEFT_W - 6, card.height() - 16), 9, 9)
 
-        # 纵向微光星轨中轴线（多组拉高时不显得空旷）
         if card.height() >= 115:
-            spine = QLinearGradient(cx, card.top() + 14, cx, card.bottom() - 14)
-            spine.setColorAt(0.0, QColor(66, 133, 244, 0))
-            spine.setColorAt(0.28, QColor(155, 114, 203, 95))
-            spine.setColorAt(0.72, QColor(217, 101, 112, 80))
-            spine.setColorAt(1.0, QColor(66, 133, 244, 0))
-            p.setPen(QPen(QBrush(spine), 1.0))
-            p.drawLine(QPointF(cx, card.top() + 14), QPointF(cx, card.bottom() - 14))
-
-            # 顶部状态微标（未登录 / API / 内核，像素级居中）
+            # 顶部简洁状态圆点 + 等宽小字（无发光边框）
             logged_in, _ = self._login_status()
-            badge_rect = QRectF(cx - 22, card.top() + 10, 44, 18)
             if not logged_in:
-                p.setPen(QPen(QColor("#ef4444"), 0.95))
+                dot_col = QColor(t["text_muted"])
+                txt_col = QColor(t["text_muted"])
+                label_txt = "未登录"
+            elif any_cdp:
+                dot_col = QColor(t["cdp"])
+                txt_col = QColor(t["text_primary"])
+                label_txt = "内核"
             else:
-                p.setPen(QPen(QColor("#a855f7") if any_cdp else QColor(66, 133, 244, 150), 0.9))
-            p.setBrush(QColor(14, 22, 40, 238))
-            p.drawRoundedRect(badge_rect, 5.5, 5.5)
+                dot_col = QColor(t["ok"])
+                txt_col = QColor(t["text_primary"])
+                label_txt = "API"
 
-            bf = QFont("Microsoft YaHei UI")
-            bf.setPointSizeF(7.5)
-            bf.setBold(True)
+            bf = _make_mono_font(7.4, bold=True)
             p.setFont(bf)
-            if not logged_in:
-                p.setPen(QColor("#f87171"))
-                p.drawText(badge_rect, Qt.AlignCenter, "未登录")
-            else:
-                dot_col = QColor("#c084fc") if any_cdp else QColor("#38bdf8")
-                txt_col = QColor("#d8b4fe") if any_cdp else QColor("#93c5fd")
-                label_txt = "内核" if any_cdp else "API"
-                fm_b = QFontMetricsF(bf)
-                dot_r = 2.3
-                dot_d = dot_r * 2.0
-                gap = 3.5
-                text_w = fm_b.horizontalAdvance(label_txt)
-                total_w = dot_d + gap + text_w
-                start_x = badge_rect.center().x() - total_w / 2.0
-                p.setPen(Qt.NoPen)
-                p.setBrush(dot_col)
-                p.drawEllipse(QPointF(start_x + dot_r, badge_rect.center().y()), dot_r, dot_r)
-                p.setPen(txt_col)
-                p.drawText(
-                    QRectF(start_x + dot_d + gap, badge_rect.top(), text_w + 1.0, badge_rect.height()),
-                    Qt.AlignVCenter | Qt.AlignLeft,
-                    label_txt,
-                )
-
-            # 底部：简洁居中的峰值微标
-            bot_rect = QRectF(cx - 19, card.bottom() - 26, 38, 17)
+            fm_b = QFontMetricsF(bf)
+            dot_r = 2.4
+            dot_d = dot_r * 2.0
+            gap = 4.0
+            text_w = fm_b.horizontalAdvance(label_txt)
+            total_w = dot_d + gap + text_w
+            start_x = cx - total_w / 2.0
+            top_cy = card.top() + 19.0
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(14, 22, 40, 232))
-            p.drawRoundedRect(bot_rect, 5.5, 5.5)
+            p.setBrush(dot_col)
+            p.drawEllipse(QPointF(start_x + dot_r, top_cy), dot_r, dot_r)
+            p.setPen(txt_col)
+            p.drawText(
+                QRectF(start_x + dot_d + gap, top_cy - 8.0, text_w + 2.0, 16.0),
+                Qt.AlignVCenter | Qt.AlignLeft,
+                label_txt,
+            )
 
-            pf = QFont("Microsoft YaHei UI", 8)
-            pf.setBold(True)
+            # 底部：等宽字体统一 1 位小数总峰值（无发光底框）
+            pf = _make_mono_font(8.2, bold=True)
             p.setFont(pf)
-            pk_col = QColor("#ff8088") if max_pct >= 90 else (QColor("#fde047") if max_pct >= 75 else QColor("#93c5fd"))
+            pk_col = QColor(t["danger"]) if max_pct >= 90 else (QColor(t["warn"]) if max_pct >= 75 else QColor(t["text_secondary"]))
             p.setPen(pk_col)
-            p.drawText(bot_rect, Qt.AlignCenter, f"{max_pct:g}%")
+            p.drawText(QRectF(cx - 24.0, card.bottom() - 25.0, 48.0, 16.0), Qt.AlignCenter, f"{max_pct:.1f}%")
 
-        # 外环颜色随预警状态变化；四芒星本体始终保持 Gemini 标志性高光泽虹彩
-        if self.has_error:
-            rc1, rc2, rc3 = QColor("#ffe4e6"), QColor("#fb7185"), QColor("#ef4444")
-        elif max_pct >= 90:
-            rc1, rc2, rc3 = QColor("#ffe4e6"), QColor("#fb7185"), QColor("#ef4444")
-        elif max_pct >= 75:
-            rc1, rc2, rc3 = QColor("#fef9c3"), QColor("#fbbf24"), QColor("#d97706")
-        elif any_cdp:
-            rc1, rc2, rc3 = QColor("#f3e8ff"), QColor("#c084fc"), QColor("#818cf8")
-        else:
-            rc1, rc2, rc3 = QColor("#e0f2fe"), QColor("#38bdf8"), QColor("#6366f1")
-
-        # 底层虹彩星云光晕
-        glow_r = (22.0 + 3.0 * pulse) * (0.88 if self.config["locked"] else 1.0)
-        glow = QRadialGradient(cx, cy, glow_r)
-        glow.setColorAt(0.0, QColor(155, 114, 203, int(115 + 55 * pulse)))
-        glow.setColorAt(0.5, QColor(66, 133, 244, int(48 + 24 * pulse)))
-        glow.setColorAt(1.0, QColor(66, 133, 244, 0))
-        p.setPen(Qt.NoPen)
-        p.setBrush(QBrush(glow))
-        p.drawEllipse(QPointF(cx, cy), glow_r, glow_r)
-
-        orbit_r = 16.5 if not self.hover_star else 15.2
+        # 外圈细轨道弧（底环 1.5px；同步弧纯净 Google 蓝，预警切琥珀/红；平时静止，仅同步中原地无缝旋转）
+        orbit_r = 21.0
         orbit_rect = QRectF(cx - orbit_r, cy - orbit_r, orbit_r * 2, orbit_r * 2)
 
+        if max_pct >= 90:
+            arc_col = QColor(t["danger"])
+        elif max_pct >= 75:
+            arc_col = QColor(t["warn"])
+        else:
+            arc_col = QColor(t["orbit_accent"])
+
         if self.has_error:
-            pen = QPen(QColor(248, 113, 113, int(125 + 95 * pulse)), 1.5, Qt.DashLine)
-            p.setPen(pen)
+            err_col = QColor(t["danger"])
+            err_col.setAlpha(185)
+            p.setPen(QPen(err_col, 1.4, Qt.DashLine))
             p.setBrush(Qt.NoBrush)
             p.drawEllipse(orbit_rect)
         else:
-            # 细玻璃轨道底环
-            p.setPen(QPen(QColor(180, 205, 255, 36), 0.9))
+            p.setPen(QPen(QColor(*t["orbit_base"]), 1.5))
             p.setBrush(Qt.NoBrush)
             p.drawEllipse(orbit_rect)
 
-            # 顺时针旋转：head_deg 为彗星头部最前端，拖尾逆时针向后衰减
-            head_deg = -self._orbit_angle
-            con = QConicalGradient(cx, cy, head_deg)
-            con.setColorAt(0.0, QColor(255, 255, 255, 255))
-            con.setColorAt(0.08, rc1)
-            con.setColorAt(0.28, rc2)
-            con.setColorAt(0.58, QColor(rc3.red(), rc3.green(), rc3.blue(), 75))
-            con.setColorAt(0.85, QColor(rc3.red(), rc3.green(), rc3.blue(), 0))
-            con.setColorAt(1.0, QColor(rc3.red(), rc3.green(), rc3.blue(), 0))
-
-            if any_cdp and not self.manual_busy:
-                # 后台内核模式：双段对称紫脉冲弧
-                pen = QPen(QBrush(con), 1.8)
-                pen.setCapStyle(Qt.RoundCap)
-                p.setPen(pen)
-                p.drawArc(orbit_rect, int(head_deg * 16), 115 * 16)
-                p.drawArc(orbit_rect, int((head_deg + 180) * 16), 115 * 16)
-            else:
-                # API 直连模式：单条高光泽彗星长拖尾 + 外溢光晕 + 前端亮白彗星头
-                span = 275 if self.manual_busy else 235
-                halo_pen = QPen(QColor(rc2.red(), rc2.green(), rc2.blue(), 58), 4.6)
-                halo_pen.setCapStyle(Qt.RoundCap)
-                p.setPen(halo_pen)
-                p.drawArc(orbit_rect, int(head_deg * 16), int(span * 0.65 * 16))
-
-                pen = QPen(QBrush(con), 2.1 if self.manual_busy else 1.85)
-                pen.setCapStyle(Qt.RoundCap)
-                p.setPen(pen)
-                p.drawArc(orbit_rect, int(head_deg * 16), span * 16)
-
-                # 精确锚定在旋转最前端的彗星光点
-                rad = math.radians(head_deg)
-                hx = cx + orbit_r * math.cos(rad)
-                hy = cy - orbit_r * math.sin(rad)
-                dot_halo = QRadialGradient(hx, hy, 5.2)
-                dot_halo.setColorAt(0.0, QColor(255, 255, 255, 255))
-                dot_halo.setColorAt(0.4, QColor(rc2.red(), rc2.green(), rc2.blue(), 175))
-                dot_halo.setColorAt(1.0, QColor(rc2.red(), rc2.green(), rc2.blue(), 0))
-                p.setPen(Qt.NoPen)
-                p.setBrush(QBrush(dot_halo))
-                p.drawEllipse(QPointF(hx, hy), 5.2, 5.2)
+            if self._orbit_span > 0.5:
+                start_deg = 90.0 - self._orbit_angle
+                arc_draw_col = QColor(arc_col)
+                if not self.busy:
+                    arc_draw_col.setAlpha(215)
+                arc_pen = QPen(arc_draw_col, 2.0 if self.busy else 1.8)
+                arc_pen.setCapStyle(Qt.RoundCap)
+                p.setPen(arc_pen)
+                p.drawArc(orbit_rect, int(round(start_deg * 16)), int(round(-self._orbit_span * 16)))
 
         if self.config["locked"]:
-            p.setPen(QPen(QColor(56, 189, 248, 135), 1.0))
+            p.setPen(QPen(QColor(*t["border"]), 1.0, Qt.DashLine))
             p.setBrush(Qt.NoBrush)
-            p.drawEllipse(QPointF(cx, cy), 20.0, 20.0)
+            p.drawEllipse(QPointF(cx, cy), 23.5, 23.5)
 
-        # Gemini / Google 标志性高光泽虹彩四芒星 + 镜面反光叠加
-        star_r = (9.4 + 1.0 * pulse) * (1.08 if self.hover_star else 1.0)
-        star_path = make_star_path(cx, cy, star_r, 0.24)
-        s_grad = QLinearGradient(cx - star_r, cy - star_r, cx + star_r, cy + star_r)
-        s_grad.setColorAt(0.0, QColor("#60a5fa"))
-        s_grad.setColorAt(0.32, QColor("#4285f4"))
-        s_grad.setColorAt(0.65, QColor("#a855f7"))
-        s_grad.setColorAt(0.90, QColor("#ec4899"))
-        s_grad.setColorAt(1.0, QColor("#fda4af"))
-        p.setPen(Qt.NoPen)
-        p.setBrush(QBrush(s_grad))
-        p.drawPath(star_path)
-
-        spec = QLinearGradient(cx - star_r * 0.4, cy - star_r, cx + star_r * 0.5, cy + star_r * 0.6)
-        spec.setColorAt(0.0, QColor(255, 255, 255, 195))
-        spec.setColorAt(0.45, QColor(255, 255, 255, 32))
-        spec.setColorAt(1.0, QColor(255, 255, 255, 0))
-        p.setBrush(QBrush(spec))
-        p.drawPath(star_path)
-
-        p.setBrush(QColor(255, 255, 255, 245))
-        p.drawPath(make_star_path(cx, cy, star_r * 0.36, 0.34))
+        # 官方 Gemini 四色饱满四芒星（永远端正静止，r = 11.5px）
+        _draw_gemini_star(p, cx, cy, 11.5)
 
     def paintEvent(self, _event):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing, True)
         p.setRenderHint(QPainter.TextAntialiasing, True)
+        t = get_theme(self.config.get("theme"))
 
         card = QRectF(self.PAD, self.PAD, self.CARD_W, self.CARD_H)
-        radius = 16.0
-        pulse = (math.sin(self._pulse_phase) + 1.0) / 2.0
+        radius = 14.0
 
-        for i, alpha in ((6, 14), (3.5, 28), (1.5, 50)):
+        for i, alpha in ((5, 12), (3, 24), (1.2, 46)):
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(4, 7, 18, alpha))
+            p.setBrush(QColor(0, 0, 0, alpha))
             p.drawRoundedRect(card.adjusted(-i, -i + 1.5, i, i + 2.5), radius + i, radius + i)
 
-        card_path = QPainterPath()
-        card_path.addRoundedRect(card, radius, radius)
-
         bg_grad = QLinearGradient(card.topLeft(), card.bottomRight())
-        bg_grad.setColorAt(0.0, QColor(14, 18, 32, 244))
-        bg_grad.setColorAt(0.55, QColor(12, 16, 28, 248))
-        bg_grad.setColorAt(1.0, QColor(20, 17, 34, 244))
-        p.setPen(Qt.NoPen)
+        c0 = QColor(t["bg_start"])
+        c1 = QColor(t["bg_end"])
+        c0.setAlpha(t["bg_alpha"])
+        c1.setAlpha(t["bg_alpha"])
+        bg_grad.setColorAt(0.0, c0)
+        bg_grad.setColorAt(1.0, c1)
         p.setBrush(QBrush(bg_grad))
-        p.drawPath(card_path)
-
-        p.save()
-        p.setClipPath(card_path)
-        g1 = QRadialGradient(card.left() + 36 + 18 * pulse, card.top() + 14, 125)
-        g1.setColorAt(0.0, QColor(66, 133, 244, 30))
-        g1.setColorAt(1.0, QColor(66, 133, 244, 0))
-        p.setBrush(QBrush(g1))
-        p.drawRect(card)
-
-        top_hl = QLinearGradient(card.left() + 26, card.top(), card.right() - 26, card.top())
-        top_hl.setColorAt(0.0, QColor(255, 255, 255, 0))
-        top_hl.setColorAt(0.5, QColor(210, 228, 255, 82))
-        top_hl.setColorAt(1.0, QColor(255, 255, 255, 0))
-        p.setPen(QPen(QBrush(top_hl), 1.0))
-        p.drawLine(QPointF(card.left() + 26, card.top() + 1.2), QPointF(card.right() - 26, card.top() + 1.2))
-        p.restore()
-
-        p.setPen(QPen(QColor(82, 102, 158, 72), 1.0))
-        p.setBrush(Qt.NoBrush)
+        bd_col = QColor(*(t["border_hover"] if self.hovering else t["border"]))
+        p.setPen(QPen(bd_col, 1.1))
         p.drawRoundedRect(card, radius, radius)
 
-        border_con = QConicalGradient(card.center(), -self._border_angle)
-        hi_a = 245 if self.hovering else 195
-        border_con.setColorAt(0.0, QColor(224, 242, 254, hi_a))
-        border_con.setColorAt(0.12, QColor(66, 133, 244, hi_a))
-        border_con.setColorAt(0.26, QColor(155, 114, 203, int(hi_a * 0.85)))
-        border_con.setColorAt(0.40, QColor(217, 101, 112, int(hi_a * 0.65)))
-        border_con.setColorAt(0.55, QColor(129, 140, 248, 22))
-        border_con.setColorAt(1.0, QColor(56, 189, 248, 0))
-        p.setPen(QPen(QBrush(border_con), 1.55))
-        p.drawRoundedRect(card, radius, radius)
+        # 左侧星核柱与右侧模块区 1px 清晰竖分隔线
+        div_x = card.left() + self.LEFT_W + 4.0
+        p.setPen(QPen(QColor(*t["divider"]), 1.0))
+        p.drawLine(QPointF(div_x, card.top() + 12.0), QPointF(div_x, card.bottom() - 12.0))
 
-        self._draw_star_core(p, card, pulse)
+        self._draw_star_core(p, card, t)
 
-        # 右侧多来源分组渲染 + 分区悬停高亮
+        # 右侧独立圆角子卡渲染 + 分区悬停高亮
         groups = self._enabled_groups()
         self._group_rects = {}
         y = card.top() + 10.0
-        sec_left = card.left() + self.LEFT_W + 8.0
-        sec_w = card.right() - sec_left - 8.0
+        sec_left = div_x + 8.0
+        sec_w = card.right() - 10.0 - sec_left
         hdr_font = QFont("Microsoft YaHei UI")
         hdr_font.setPointSizeF(8.5)
         hdr_font.setBold(True)
 
         for idx, g in enumerate(groups):
             if idx > 0:
-                sep = QLinearGradient(sec_left + 4, y + 2, sec_left + sec_w - 4, y + 2)
-                sep.setColorAt(0.0, QColor(148, 163, 255, 0))
-                sep.setColorAt(0.5, QColor(148, 163, 255, 65))
-                sep.setColorAt(1.0, QColor(148, 163, 255, 0))
-                p.setPen(QPen(QBrush(sep), 0.9))
-                p.drawLine(QPointF(sec_left + 4, y + 2.5), QPointF(sec_left + sec_w - 4, y + 2.5))
-                y += 7.0
+                y += 6.0
 
-            gh = 18.0 + len(g["rows"]) * 21.0 + 4.0
-            g_rect = QRectF(sec_left, y - 2.0, sec_w, gh)
+            gh = 32.0 + len(g["rows"]) * 20.0
+            g_rect = QRectF(sec_left, y, sec_w, gh)
             self._group_rects[g["key"]] = g_rect
 
-            if self.hover_zone == g["key"]:
-                p.setPen(Qt.NoPen)
-                p.setBrush(QColor(66, 133, 244, 30))
-                p.drawRoundedRect(g_rect, 8, 8)
+            hovered_group = (self.hover_zone == g["key"])
+            sub_bg = QColor(t["subcard_hover"] if hovered_group else t["subcard"])
+            sub_bd = QColor(*(t["subcard_hover_border"] if hovered_group else t["subcard_border"]))
+            p.setPen(QPen(sub_bd, 1.0))
+            p.setBrush(sub_bg)
+            p.drawRoundedRect(g_rect, 9.0, 9.0)
 
-            # 分组标题（主题色发光短竖条 + 醒目高亮标题）
+            # 子卡标题（左侧 3×11px 来源色竖条 + 高对比标题）
             bar_col = g["color"]
-            bar_rect = QRectF(sec_left + 5.0, y + 3.5, 3.0, 11.0)
+            title_y = y + 6.0
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor(bar_col.red(), bar_col.green(), bar_col.blue(), 70))
-            p.drawRoundedRect(bar_rect.adjusted(-1.0, -1.0, 1.0, 1.0), 2.2, 2.2)
             p.setBrush(bar_col)
-            p.drawRoundedRect(bar_rect, 1.5, 1.5)
+            p.drawRoundedRect(QRectF(sec_left + 10.0, title_y + 3.5, 3.0, 11.0), 1.5, 1.5)
 
             p.setFont(hdr_font)
-            p.setPen(g.get("title_color", bar_col))
-            p.drawText(QRectF(sec_left + 13.0, y, sec_w - 18.0, 18.0), Qt.AlignVCenter | Qt.AlignLeft, g["title"])
-            y += 18.0
+            p.setPen(g.get("title_color", QColor(t["text_primary"])))
+            p.drawText(QRectF(sec_left + 19.0, title_y, sec_w - 26.0, 18.0), Qt.AlignVCenter | Qt.AlignLeft, g["title"])
 
+            row_y = y + 26.0
             for r_key, r_lbl, r_val in g["rows"]:
-                self._draw_energy_bar(p, card, y + 10.0, r_lbl, r_val, self.disp_vals.get(r_key, 0.0))
-                y += 21.0
-            y += 4.0
+                self._draw_energy_bar(p, g_rect, row_y + 10.0, r_lbl, r_val, self.disp_vals.get(r_key, 0.0), bar_col, t)
+                row_y += 20.0
+            y += gh
 
     # ---------- 分区悬停详情浮窗与鼠标交互 ----------
     def _pct_color_hex(self, val: float | None) -> str:
+        t = get_theme(self.config.get("theme"))
         if val is None:
-            return "#a8bce3"
+            return t["text_muted"]
         if val >= 90:
-            return "#ff8088"
+            return t["danger"]
         if val >= 75:
-            return "#fde047"
-        return "#e8f1ff"
+            return t["warn"]
+        return t["text_primary"]
 
     def _fmt_ago(self, ts: float) -> str:
         if not ts:
@@ -5358,6 +5878,8 @@ class GeminiQuotaWidget(QWidget):
         return f"{diff // 3600}小时前"
 
     def _build_tooltip_payload(self, zone: str) -> dict:
+        t = get_theme(self.config.get("theme"))
+        srcs = t["sources"]
         d = self.data
         agy = d.get("agy") or {}
         studio = d.get("studio") or {}
@@ -5368,28 +5890,29 @@ class GeminiQuotaWidget(QWidget):
             chans = []
             def _ch_str(mode: str, el: float, ts: float, ok: bool) -> tuple[str, str]:
                 if not ts and not ok:
-                    return "待同步", "#9fb0d6"
-                tag = "⚡ API 直连" if mode in ("api", "cdp+api") else ("🌐 后台内核" if mode == "cdp" else "⚠ 异常")
-                col = "#7dd3fc" if mode in ("api", "cdp+api") else ("#c4b5fd" if mode == "cdp" else "#ff8088")
+                    return "待同步", t["text_muted"]
+                tag = "API 直连" if mode in ("api", "cdp+api") else ("后台内核" if mode == "cdp" else "异常")
+                col = t["ok"] if mode in ("api", "cdp+api") else (t["cdp"] if mode == "cdp" else t["danger"])
                 return f"{tag} · {el}s · {self._fmt_ago(ts)}", col
 
             if self.config.get("show_gemini", True):
                 st, col = _ch_str(d.get("mode", ""), d.get("elapsed", 0), d.get("updatedAt", 0), d.get("currentPct") is not None)
-                chans.append({"name": "● GEMINI", "status": st, "color": col})
+                chans.append({"name": "Gemini", "dotColor": srcs["gemini"], "status": st, "color": col})
             if self.config.get("show_ag_gemini", True) or self.config.get("show_ag_cg", True):
                 st, col = _ch_str(agy.get("mode", ""), agy.get("elapsed", 0), agy.get("updatedAt", 0), bool(agy.get("ok")))
-                chans.append({"name": "● 反重力 (AGY)", "status": st, "color": col})
+                chans.append({"name": "反重力 (AGY)", "dotColor": srcs["ag_gem"], "status": st, "color": col})
             if self.config.get("show_studio", False):
                 st, col = _ch_str(studio.get("mode", ""), studio.get("elapsed", 0), studio.get("updatedAt", 0), bool(studio.get("ok")))
-                chans.append({"name": "● AI Studio (API)", "status": st, "color": col})
+                chans.append({"name": "AI Studio (API)", "dotColor": srcs["studio"], "status": st, "color": col})
 
             freq_txt = format_interval_text(self.config["refresh_seconds"])
             foot = self.status_hint or f"刷新：{freq_txt}  |  透明：{self.config['alpha_pct']}%"
             logged_in, _ = self._login_status()
             return {
-                "head": "✦ 多源通道总览",
-                "sub": f"● 已登录 · {plan}" if logged_in else "● 未登录",
-                "subColor": "#4ade80" if logged_in else "#f87171",
+                "head": "多源通道总览",
+                "sub": f"已登录 · {plan}" if logged_in else "未登录",
+                "subDotColor": t["ok"] if logged_in else t["danger"],
+                "subColor": t["ok"] if logged_in else t["danger"],
                 "channels": chans,
                 "modelGroups": [{
                     "group": "快捷交互",
@@ -5451,19 +5974,20 @@ class GeminiQuotaWidget(QWidget):
                 })
 
             return {
-                "head": "✦ Gemini",
+                "head": "Gemini",
+                "dotColor": srcs["gemini"],
                 "sub": plan,
                 "cards": [
                     {
                         "title": "5 小时已用",
-                        "pct": f"{cp:g}%" if cp is not None else "未获取",
+                        "pct": f"{cp:.1f}%" if cp is not None else "未获取",
                         "color": self._pct_color_hex(cp),
                         "qty": f"剩余 {c_rem} Credits" if c_rem else "",
                         "reset": c_rst_txt,
                     },
                     {
                         "title": "每周已用",
-                        "pct": f"{wp:g}%" if wp is not None else "未获取",
+                        "pct": f"{wp:.1f}%" if wp is not None else "未获取",
                         "color": self._pct_color_hex(wp),
                         "qty": f"剩余 {w_rem} Credits" if w_rem else "",
                         "reset": f"{w_rst} 重置",
@@ -5498,19 +6022,20 @@ class GeminiQuotaWidget(QWidget):
                 mgroups.append({"group": "可用模型", "locked": False, "items": [{"name": "同步后自动解析", "depth": ""}]})
 
             return {
-                "head": "✦ 反重力 · Gemini 模型组",
+                "head": "反重力 · Gemini 模型组",
+                "dotColor": srcs["ag_gem"],
                 "sub": plan,
                 "cards": [
                     {
                         "title": "5 小时已用",
-                        "pct": f"{cp:g}%" if cp is not None else "未获取",
+                        "pct": f"{cp:.1f}%" if cp is not None else "未获取",
                         "color": self._pct_color_hex(cp),
                         "qty": "",
                         "reset": c_rst_txt,
                     },
                     {
                         "title": "每周已用",
-                        "pct": f"{wp:g}%" if wp is not None else "未获取",
+                        "pct": f"{wp:.1f}%" if wp is not None else "未获取",
                         "color": self._pct_color_hex(wp),
                         "qty": "",
                         "reset": f"{w_rst} 重置" if w_rst != "--" else "当前满额",
@@ -5532,19 +6057,20 @@ class GeminiQuotaWidget(QWidget):
                 "items": [{"name": m["name"], "depth": " / ".join(m["depths"])} for m in models] if models else [{"name": "同步后自动解析", "depth": ""}],
             }]
             return {
-                "head": "✦ 反重力 · Claude & GPT 模型组",
+                "head": "反重力 · Claude & GPT 模型组",
+                "dotColor": srcs["ag_cg"],
                 "sub": plan,
                 "cards": [
                     {
                         "title": "5 小时已用",
-                        "pct": f"{cp:g}%" if cp is not None else "未获取",
+                        "pct": f"{cp:.1f}%" if cp is not None else "未获取",
                         "color": self._pct_color_hex(cp),
                         "qty": "",
                         "reset": c_rst_txt,
                     },
                     {
                         "title": "每周已用",
-                        "pct": f"{wp:g}%" if wp is not None else "未获取",
+                        "pct": f"{wp:.1f}%" if wp is not None else "未获取",
                         "color": self._pct_color_hex(wp),
                         "qty": "",
                         "reset": f"{w_rst} 重置" if w_rst else "当前满额",
@@ -5577,12 +6103,12 @@ class GeminiQuotaWidget(QWidget):
                     top0_qty = f"RPM {top0['rpmRaw']}"
             left_sub = f"{top0_name} · {top0_qty}" if top0_qty else top0_name
             left_pct_val = peak_pct if peak_pct is not None else top0.get("pct", 0)
-            left_pct_str = f"{left_pct_val:g}%"
+            left_pct_str = f"{left_pct_val:.1f}%"
             left_col = self._pct_color_hex(left_pct_val)
             left_rst = top0.get("reset") or "太平洋时间 00:00 重置"
         else:
-            left_pct_str = f"{peak_pct:g}%" if peak_pct is not None else "0%"
-            left_col = "#e8f1ff"
+            left_pct_str = f"{peak_pct:.1f}%" if peak_pct is not None else "0.0%"
+            left_col = t["text_primary"]
             left_sub = "今日暂无 API 调用记录"
             left_rst = "太平洋时间 00:00 重置"
 
@@ -5597,7 +6123,7 @@ class GeminiQuotaWidget(QWidget):
             {
                 "title": "模型统计",
                 "pct": f"{studio.get('availCount', 0)} 可用",
-                "color": "#5eead4",
+                "color": srcs["studio"],
                 "qty": f"{studio.get('lockedCount', 0)} 个当前层级未开放",
                 "reset": "按最新主力自动排序",
             },
@@ -5638,7 +6164,8 @@ class GeminiQuotaWidget(QWidget):
                 "items": [{"name": m["name"], "depth": "限额 0"} for m in lk],
             })
         return {
-            "head": "✦ AI Studio API 速率限制",
+            "head": "AI Studio API 速率限制",
+            "dotColor": srcs["studio"],
             "sub": tier,
             "cards": cards,
             "usageDetails": usage_rows,
@@ -5726,6 +6253,8 @@ class GeminiQuotaWidget(QWidget):
 
     # ---------- 哈基米梦境思考气泡逻辑 ----------
     def poke_hakimi(self):
+        t = get_theme(self.config.get("theme"))
+        srcs = t["sources"]
         d = self.data
         agy = d.get("agy") or {}
         studio = d.get("studio") or {}
@@ -5739,8 +6268,8 @@ class GeminiQuotaWidget(QWidget):
             cp = d.get("currentPct")
             items.append({
                 "tag": "Gemini · 5h",
-                "color": "#38bdf8",
-                "val": f"{cp:g}%" if cp is not None else "--",
+                "color": srcs["gemini"],
+                "val": f"{cp:.1f}%" if cp is not None else "--",
                 "delta": "",
                 "val_color": self._pct_color_hex(cp),
             })
@@ -5755,8 +6284,8 @@ class GeminiQuotaWidget(QWidget):
             ag_cp = agy.get("gemCurPct")
             items.append({
                 "tag": "反重力·Gem · 5h",
-                "color": "#a855f7",
-                "val": f"{ag_cp:g}%" if ag_cp is not None else "--",
+                "color": srcs["ag_gem"],
+                "val": f"{ag_cp:.1f}%" if ag_cp is not None else "--",
                 "delta": "",
                 "val_color": self._pct_color_hex(ag_cp),
             })
@@ -5771,8 +6300,8 @@ class GeminiQuotaWidget(QWidget):
             cg_cp = agy.get("cgCurPct")
             items.append({
                 "tag": "反重力·C&G · 5h",
-                "color": "#f472b6",
-                "val": f"{cg_cp:g}%" if cg_cp is not None else "--",
+                "color": srcs["ag_cg"],
+                "val": f"{cg_cp:.1f}%" if cg_cp is not None else "--",
                 "delta": "",
                 "val_color": self._pct_color_hex(cg_cp),
             })
@@ -5787,8 +6316,8 @@ class GeminiQuotaWidget(QWidget):
             sp = studio.get("peakPct")
             items.append({
                 "tag": "AI Studio · 今日",
-                "color": "#2dd4bf",
-                "val": f"{sp:g}%" if sp is not None else "--",
+                "color": srcs["studio"],
+                "val": f"{sp:.1f}%" if sp is not None else "--",
                 "delta": "",
                 "val_color": self._pct_color_hex(sp),
             })
@@ -5863,12 +6392,14 @@ class GeminiQuotaWidget(QWidget):
         if not self.config["bubble_enabled"]:
             return
 
+        t = get_theme(self.config.get("theme"))
+        srcs = t["sources"]
         old_agy = old_data.get("agy") or {}
         new_agy = new_data.get("agy") or {}
         sources = []
         if self.config.get("show_gemini", True):
             sources.append((
-                "gem", "Gemini", "#38bdf8",
+                "gem", "Gemini", srcs["gemini"],
                 old_data.get("currentPct"), new_data.get("currentPct"),
                 old_data.get("currentResetTs"), new_data.get("currentResetTs"),
                 new_data.get("currentReset", ""),
@@ -5878,7 +6409,7 @@ class GeminiQuotaWidget(QWidget):
             ))
         if self.config.get("show_ag_gemini", True):
             sources.append((
-                "ag_gem", "反重力·Gem", "#a855f7",
+                "ag_gem", "反重力·Gem", srcs["ag_gem"],
                 old_agy.get("gemCurPct"), new_agy.get("gemCurPct"),
                 old_agy.get("gemCurResetTs"), new_agy.get("gemCurResetTs"),
                 new_agy.get("gemCurReset", ""),
@@ -5888,7 +6419,7 @@ class GeminiQuotaWidget(QWidget):
             ))
         if self.config.get("show_ag_cg", True):
             sources.append((
-                "ag_cg", "反重力·C&G", "#f472b6",
+                "ag_cg", "反重力·C&G", srcs["ag_cg"],
                 old_agy.get("cgCurPct"), new_agy.get("cgCurPct"),
                 old_agy.get("cgCurResetTs"), new_agy.get("cgCurResetTs"),
                 new_agy.get("cgCurReset", ""),
@@ -5920,8 +6451,8 @@ class GeminiQuotaWidget(QWidget):
                         "color": src_color,
                         "val": "满血复活",
                         "delta": "已重置",
-                        "val_color": "#5eead4",
-                        "delta_color": "#2dd4bf",
+                        "val_color": t["ok"],
+                        "delta_color": t["ok"],
                         "_source_key": src_key,
                         "single_msg": self.dialogue.render("reset_wk", source=src_label, pct=f"{new_w:g}%"),
                     })
@@ -5935,8 +6466,8 @@ class GeminiQuotaWidget(QWidget):
                         "color": src_color,
                         "val": "满血复活",
                         "delta": "已重置",
-                        "val_color": "#5eead4",
-                        "delta_color": "#2dd4bf",
+                        "val_color": t["ok"],
+                        "delta_color": t["ok"],
                         "_source_key": src_key,
                         "single_msg": self.dialogue.render("reset_5h", source=src_label, pct=f"{new_c:g}%"),
                     })
@@ -5959,7 +6490,7 @@ class GeminiQuotaWidget(QWidget):
                             "color": src_color,
                             "val": f"{val:g}% 高危",
                             "delta": "",
-                            "val_color": "#ff8088",
+                            "val_color": t["danger"],
                             "_source_key": src_key,
                             "single_msg": self.dialogue.render(
                                 "warn_90",
@@ -5978,7 +6509,7 @@ class GeminiQuotaWidget(QWidget):
                             "color": src_color,
                             "val": f"{val:g}% 预警",
                             "delta": "",
-                            "val_color": "#fde047",
+                            "val_color": t["warn"],
                             "_source_key": src_key,
                             "single_msg": self.dialogue.render(
                                 "warn_75",
@@ -6000,8 +6531,8 @@ class GeminiQuotaWidget(QWidget):
                         "color": src_color,
                         "val": f"剩 {left_m} 分钟重置",
                         "delta": f"{new_c:g}%",
-                        "val_color": "#93c5fd",
-                        "delta_color": "#e2ecff",
+                        "val_color": t["bubble_delta"],
+                        "delta_color": t["text_primary"],
                         "_source_key": src_key,
                         "single_msg": self.dialogue.render(
                             "countdown",
@@ -6022,31 +6553,7 @@ class GeminiQuotaWidget(QWidget):
                     old_w is not None and new_w is not None and new_w > old_w
                     and f"{src_key}_wk" not in covered_metrics
                 )
-                if cur_up and wk_up:
-                    dc = round(new_c - old_c, 1)
-                    dw = round(new_w - old_w, 1)
-                    d_str = f"+{dc:g}%"
-                    pct_txt = f"5h {new_c:g}% (+{dc:g}%) · 周 {new_w:g}% (+{dw:g}%)"
-                    pending_changes.append({
-                        "theme": "normal",
-                        "tag": src_label,
-                        "color": src_color,
-                        "val": pct_txt,
-                        "delta": "",
-                        "val_color": "#ffffff",
-                        "_source_key": src_key,
-                        "_src": src_label,
-                        "_pct": f"{new_c:g}%",
-                        "_delta": d_str,
-                        "single_msg": self.dialogue.render(
-                            "change_big" if dc >= 4 else "change_small",
-                            source=src_label,
-                            scope="5h",
-                            pct=f"{new_c:g}%",
-                            delta=d_str,
-                        ),
-                    })
-                elif cur_up:
+                if cur_up:
                     dc = round(new_c - old_c, 1)
                     d_str = f"+{dc:g}%"
                     pending_changes.append({
@@ -6055,8 +6562,8 @@ class GeminiQuotaWidget(QWidget):
                         "color": src_color,
                         "val": f"{new_c:g}%",
                         "delta": d_str,
-                        "val_color": "#ffffff",
-                        "delta_color": "#7dd3fc",
+                        "val_color": t["text_primary"],
+                        "delta_color": t["bubble_delta"],
                         "_source_key": src_key,
                         "_src": f"{src_label} 5h",
                         "_pct": f"{new_c:g}%",
@@ -6069,7 +6576,7 @@ class GeminiQuotaWidget(QWidget):
                             delta=d_str,
                         ),
                     })
-                elif wk_up:
+                if wk_up:
                     dw = round(new_w - old_w, 1)
                     d_str = f"+{dw:g}%"
                     pending_changes.append({
@@ -6078,8 +6585,8 @@ class GeminiQuotaWidget(QWidget):
                         "color": src_color,
                         "val": f"{new_w:g}%",
                         "delta": d_str,
-                        "val_color": "#ffffff",
-                        "delta_color": "#7dd3fc",
+                        "val_color": t["text_primary"],
+                        "delta_color": t["bubble_delta"],
                         "_source_key": src_key,
                         "_src": f"{src_label} 本周",
                         "_pct": f"{new_w:g}%",
@@ -6135,8 +6642,8 @@ class GeminiQuotaWidget(QWidget):
                 "color": e["color"],
                 "val": e["val"],
                 "delta": e.get("delta", ""),
-                "val_color": e.get("val_color", "#ffffff"),
-                "delta_color": e.get("delta_color", "#7dd3fc"),
+                "val_color": e.get("val_color", t["text_primary"]),
+                "delta_color": e.get("delta_color", t["bubble_delta"]),
             }
             for e in events
         ]
